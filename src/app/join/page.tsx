@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CountryPicker } from "@/components/country-picker";
 import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
 export default function JoinPage() {
@@ -14,6 +15,14 @@ export default function JoinPage() {
   const [country, setCountry] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [suggestions,setSuggestions] = useState<string[]>([]);
+  const [usernameTaken,setUsernameTaken] = useState(false);
+
+  async function checkUsername(name:string) {
+    if (!/^[A-Za-z0-9_]{3,24}$/.test(name)) return;
+    const {data,error} = await getSupabaseBrowser().rpc("check_member_username",{candidate:name});
+    if (!error && data) {setUsernameTaken(!data.available);setSuggestions(data.suggestions ?? []);}
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,6 +31,7 @@ export default function JoinPage() {
       setMessage("Choose a username of 3 to 24 letters, numbers or underscores.");
       return;
     }
+    if (mode === "join" && !country.trim()) {setMessage("Country is required. Select a country from the list.");return;}
     setBusy(true);
     try {
       const client = getSupabaseBrowser();
@@ -32,6 +42,8 @@ export default function JoinPage() {
         if (error) throw error;
         setMessage("If this email is registered, password recovery instructions will arrive shortly.");
       } else if (mode === "join") {
+        const {data:check,error:checkError}=await client.rpc("check_member_username",{candidate:username});
+        if (!checkError && check && !check.available) {setUsernameTaken(true);setSuggestions(check.suggestions ?? []);setMessage("Username is taken. Choose one of the available suggestions.");return;}
         const { error } = await client.auth.signUp({
           email, password,
           options: {
@@ -64,13 +76,14 @@ export default function JoinPage() {
         <button type="button" onClick={() => {setMode("login");setMessage("");}} className={mode === "login" ? "text-[#d6bc94]" : "text-[#a49b8e]"}>SIGN IN</button>
       </div>
       <form onSubmit={submit} className="mt-8 flex flex-col gap-5">
-        <label className="text-xs font-bold tracking-[.1em]">EMAIL ADDRESS<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-        {mode !== "reset" && <label className="text-xs font-bold tracking-[.1em]">PASSWORD<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="password" minLength={8} autoComplete={mode === "join" ? "new-password" : "current-password"} required value={password} onChange={e => setPassword(e.target.value)} /></label>}
+        <label className="text-xs font-bold tracking-[.1em]">EMAIL ADDRESS <span className="text-[#e3c99f]">*</span><input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+        {mode !== "reset" && <label className="text-xs font-bold tracking-[.1em]">PASSWORD <span className="text-[#e3c99f]">*</span><input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="password" minLength={8} autoComplete={mode === "join" ? "new-password" : "current-password"} required value={password} onChange={e => setPassword(e.target.value)} /></label>}
         {mode === "join" && <>
-          <label className="text-xs font-bold tracking-[.1em]">USERNAME<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="text" minLength={3} maxLength={24} pattern="[A-Za-z0-9_]{3,24}" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} /></label>
-          <label className="text-xs font-bold tracking-[.1em]">COUNTRY (OPTIONAL)<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="text" maxLength={80} autoComplete="country-name" value={country} onChange={e => setCountry(e.target.value)} /></label>
+          <label className="text-xs font-bold tracking-[.1em]">USERNAME <span className="text-[#e3c99f]">*</span><input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="text" minLength={3} maxLength={24} pattern="[A-Za-z0-9_]{3,24}" autoComplete="username" required value={username} onChange={e => {setUsername(e.target.value);setUsernameTaken(false);setSuggestions([]);}} onBlur={() => void checkUsername(username)} /></label>
+          <CountryPicker value={country} onChange={setCountry} />
+          {usernameTaken && <div role="status" className="text-sm text-[#e3c99f]">Username already taken. {suggestions.length>0 && <>Available suggestions: {suggestions.map(name=><button key={name} type="button" onClick={()=>{setUsername(name);setUsernameTaken(false);setSuggestions([]);}} className="mr-2 underline">@{name}</button>)}</>}</div>}
         </>}
-        <button disabled={busy} className="mt-3 bg-[#bda786] px-7 py-5 text-xs font-black tracking-[.15em] text-[#10100f] disabled:opacity-50">{busy ? "PLEASE WAIT..." : mode === "join" ? "CREATE FREE ACCOUNT" : mode === "login" ? "SIGN IN" : "SEND RESET EMAIL"}</button>
+        <button disabled={busy || (mode === "join" && usernameTaken)} className="mt-3 bg-[#bda786] px-7 py-5 text-xs font-black tracking-[.15em] text-[#10100f] disabled:opacity-50">{busy ? "PLEASE WAIT..." : mode === "join" ? "CREATE FREE ACCOUNT" : mode === "login" ? "SIGN IN" : "SEND RESET EMAIL"}</button>
         <p aria-live="polite" role="status" className="min-h-7 text-sm leading-7 text-[#e3c99f]">{message}</p>
       </form>
       {mode === "login" && <button type="button" onClick={() => {setMode("reset");setMessage("");}} className="text-xs text-[#d6bc94] underline">Forgot your password?</button>}
