@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
 export default function JoinPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<"join" | "login" | "reset">("join");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,7 +44,7 @@ export default function JoinPage() {
       } else {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        window.location.assign("/community");
+        router.push("/community");
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to complete your request.");
