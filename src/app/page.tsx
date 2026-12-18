@@ -12,7 +12,7 @@ const spaces = [
   { number: "01", title: "THE JOURNEY", detail: "Career milestones, defining moments and the road ahead." },
   { number: "02", title: "THE SOUND", detail: "Music, albums, lyrics and the artistry behind the records." },
   { number: "03", title: "THE STAGE", detail: "Concert experiences, live performances and fan memories." },
-  { number: "04", title: "THE FAMILY", detail: "A global lounge for fans connected by Asake's music." },
+  { number: "04", title: "THE FAMILY", detail: "A global lounge for fans connected by Asake&apos;s music." },
 ];
 
 export default function Home() {
