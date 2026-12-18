@@ -15,6 +15,7 @@ export default function JoinPage() {
   const [country, setCountry] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmationEmail,setConfirmationEmail] = useState<string | null>(null);
   const [suggestions,setSuggestions] = useState<string[]>([]);
   const [usernameTaken,setUsernameTaken] = useState(false);
 
@@ -52,7 +53,9 @@ export default function JoinPage() {
           },
         });
         if (error) throw error;
-        setMessage("Check your email for a verification link. After confirming, return to the community to finish your profile.");
+        setConfirmationEmail(email.trim());
+        setPassword("");
+        setMessage("");
       } else {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -64,6 +67,21 @@ export default function JoinPage() {
       setBusy(false);
     }
   }
+
+  if (confirmationEmail) return <main id="main-content" className="flex min-h-screen items-center justify-center bg-[#10100f] px-6 py-16 text-[#f4f0e7]">
+    <section className="w-full max-w-xl border border-[#bda786]/50 bg-[#191714] px-7 py-12 text-center shadow-[0_0_100px_rgba(188,167,133,.07)] sm:px-12" role="status" aria-live="polite">
+      <Link href="/" className="text-lg font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
+      <div aria-hidden="true" className="mx-auto mt-12 flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#bda786] text-4xl text-[#bda786]">✓</div>
+      <p className="mt-9 text-xs font-bold tracking-[.24em] text-[#bda786]">ONE MORE STEP</p>
+      <h1 className="mt-5 text-[clamp(2.4rem,6vw,4rem)] font-black leading-[1.02] tracking-[-.06em]">CHECK YOUR EMAIL.</h1>
+      <p className="mt-7 text-base leading-8 text-[#e2d6c5]">Your signup request was received. We sent a verification link to:</p>
+      <p className="mt-3 break-all text-base font-bold text-[#f4f0e7]">{confirmationEmail}</p>
+      <p className="mt-7 text-sm leading-7 text-[#c2b9ac]">Open your inbox and click the verification link to activate your account. Check your spam or promotions folder if you do not see it.</p>
+      <p className="mt-5 text-xs leading-6 text-[#bda786]">You do not need to complete the signup form again.</p>
+      <Link href="/community" className="mt-10 inline-flex min-h-14 items-center justify-center bg-[#bda786] px-8 text-xs font-black tracking-[.12em] text-[#10100f]">CONTINUE AFTER VERIFICATION</Link>
+      <div className="mt-9"><button type="button" onClick={()=>{setConfirmationEmail(null);setMode("login");}} className="text-xs text-[#d6bc94] underline">Already verified? Sign in</button></div>
+    </section>
+  </main>;
 
   return <main id="main-content" className="min-h-screen bg-[#10100f] px-6 py-10 text-[#f4f0e7]">
     <div className="mx-auto max-w-lg">
