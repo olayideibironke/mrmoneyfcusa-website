@@ -50,7 +50,7 @@ export default function CommunityPage() {
     await loadPosts("journey");
   }, [loadPosts]);
 
-  useEffect(() => { void initialize(); }, [initialize]);
+  useEffect(() => { const task = Promise.resolve().then(() => initialize()); void task; }, [initialize]);
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();setMessage("");
