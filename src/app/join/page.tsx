@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { getSupabaseBrowser } from "@/lib/supabase/browser";
+
+export default function JoinPage() {
+  const [mode, setMode] = useState<"join" | "login" | "reset">("join");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [country, setCountry] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    if (mode === "join" && !/^[A-Za-z0-9_]{3,24}$/.test(username)) {
+      setMessage("Choose a username of 3 to 24 letters, numbers or underscores.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const client = getSupabaseBrowser();
+      if (mode === "reset") {
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (error) throw error;
+        setMessage("If this email is registered, password recovery instructions will arrive shortly.");
+      } else if (mode === "join") {
+        const { error } = await client.auth.signUp({
+          email, password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/community`,
+            data: { requested_username: username, requested_country: country.trim() },
+          },
+        });
+        if (error) throw error;
+        setMessage("Check your email for a verification link. After confirming, return to the community to finish your profile.");
+      } else {
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        window.location.assign("/community");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to complete your request.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <main id="main-content" className="min-h-screen bg-[#10100f] px-6 py-10 text-[#f4f0e7]">
+    <div className="mx-auto max-w-lg">
+      <Link href="/" className="text-lg font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
+      <p className="mt-20 text-xs font-bold tracking-[.22em] text-[#bda786]">THE INNER CIRCLE</p>
+      <h1 className="mt-5 text-5xl font-black tracking-[-.07em]">{mode === "join" ? "JOIN THE FAMILY." : mode === "login" ? "WELCOME BACK." : "RESET ACCESS."}</h1>
+      <p className="mt-5 text-sm leading-7 text-[#c2b9ac]">Free membership. Verified email required. Private discussions are available only to active members.</p>
+      <div className="mt-9 flex gap-5 border-b border-white/20 pb-4 text-xs font-bold tracking-[.1em]">
+        <button type="button" onClick={() => {setMode("join");setMessage("");}} className={mode === "join" ? "text-[#d6bc94]" : "text-[#a49b8e]"}>SIGN UP</button>
+        <button type="button" onClick={() => {setMode("login");setMessage("");}} className={mode === "login" ? "text-[#d6bc94]" : "text-[#a49b8e]"}>SIGN IN</button>
+      </div>
+      <form onSubmit={submit} className="mt-8 flex flex-col gap-5">
+        <label className="text-xs font-bold tracking-[.1em]">EMAIL ADDRESS<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+        {mode !== "reset" && <label className="text-xs font-bold tracking-[.1em]">PASSWORD<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="password" minLength={8} autoComplete={mode === "join" ? "new-password" : "current-password"} required value={password} onChange={e => setPassword(e.target.value)} /></label>}
+        {mode === "join" && <>
+          <label className="text-xs font-bold tracking-[.1em]">USERNAME<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="text" minLength={3} maxLength={24} pattern="[A-Za-z0-9_]{3,24}" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} /></label>
+          <label className="text-xs font-bold tracking-[.1em]">COUNTRY (OPTIONAL)<input className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base" type="text" maxLength={80} autoComplete="country-name" value={country} onChange={e => setCountry(e.target.value)} /></label>
+        </>}
+        <button disabled={busy} className="mt-3 bg-[#bda786] px-7 py-5 text-xs font-black tracking-[.15em] text-[#10100f] disabled:opacity-50">{busy ? "PLEASE WAIT..." : mode === "join" ? "CREATE FREE ACCOUNT" : mode === "login" ? "SIGN IN" : "SEND RESET EMAIL"}</button>
+        <p aria-live="polite" role="status" className="min-h-7 text-sm leading-7 text-[#e3c99f]">{message}</p>
+      </form>
+      {mode === "login" && <button type="button" onClick={() => {setMode("reset");setMessage("");}} className="text-xs text-[#d6bc94] underline">Forgot your password?</button>}
+      {mode === "reset" && <button type="button" onClick={() => {setMode("login");setMessage("");}} className="text-xs text-[#d6bc94] underline">Return to sign in</button>}
+      <p className="mt-14 text-xs leading-6 text-[#aaa094]">By joining you agree to respect our <Link href="/community-guidelines" className="underline">community guidelines</Link> and acknowledge our <Link href="/privacy" className="underline">privacy notice</Link>. MR. MONEY FC USA is independent and unofficial.</p>
+    </div>
+  </main>;
+}
