@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import YouTubePlayer from "@/components/youtube-player";
+import { isValidYouTubeId, updates, updateCategories } from "@/lib/updates";
+
+export const metadata: Metadata = {
+  title: "The Dispatch | Asake Music, Awards, Tours & News | MR. MONEY FC USA",
+  description: "Independent fan-curated updates about Asake's music, awards, tours and career, with verified YouTube video embeds.",
+};
+
+export default async function UpdatesPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const { category } = await searchParams;
+  const selected = updateCategories.find(item => item === category) ?? "All";
+  const filtered = updates.filter(item => selected === "All" || item.category === selected);
+
+  return (
+    <main id="main-content" className="min-h-screen bg-[#10100f] text-[#f4f0e7]">
+      <header className="border-b border-white/15 px-6 py-8 md:px-12">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-5">
+          <Link href="/" className="text-xl font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
+          <Link href="/" className="text-xs font-bold tracking-[.15em] text-[#bda786]">← THE MOVEMENT</Link>
+        </div>
+      </header>
+      <section className="mx-auto max-w-[1440px] px-6 pb-12 pt-24 md:px-12">
+        <p className="text-xs font-bold tracking-[.24em] text-[#bda786]">THE EDITORIAL / 001</p>
+        <h1 className="mt-7 text-[clamp(4rem,10vw,10rem)] font-black leading-[.9] tracking-[-.08em]">THE<br /><span className="text-[#bda786]">DISPATCH.</span></h1>
+        <p className="mt-9 max-w-2xl text-lg leading-8 text-[#c2b9ac]">Music. Awards. Tours. The moments worth remembering. An independent fan-curated home for updates and official video links.</p>
+      </section>
+      <section className="mx-auto max-w-[1440px] px-6 pb-32 md:px-12" aria-label="Latest updates">
+        <nav aria-label="Filter updates" className="flex flex-wrap gap-3 border-y border-white/20 py-7">
+          {updateCategories.map(item => <Link key={item} href={item === "All" ? "/updates" : `/updates?category=${encodeURIComponent(item)}`} aria-current={item === selected ? "page" : undefined} className={`border px-5 py-3 text-[11px] font-bold tracking-[.12em] transition ${item === selected ? "border-[#bda786] bg-[#bda786] text-[#10100f]" : "border-white/20 text-[#c6bdae] hover:border-[#bda786]"}`}>{item.toUpperCase()}</Link>)}
+        </nav>
+        {filtered.length === 0 ? (
+          <div className="border-b border-white/15 py-28 text-center">
+            <p className="text-xs font-bold tracking-[.22em] text-[#bda786]">THE STORY CONTINUES</p>
+            <h2 className="mt-6 text-3xl font-black tracking-[-.05em] md:text-5xl">FIRST DISPATCH COMING SOON.</h2>
+            <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-[#bcb3a6]">We are preparing a carefully sourced editorial feed. We will not publish unverified music releases, award claims or tour dates.</p>
+          </div>
+        ) : (
+          <div className="grid gap-12 py-14 lg:grid-cols-2">
+            {filtered.map(item => <article key={item.slug} className="border-b border-white/15 pb-12">
+              <p className="text-[10px] font-bold tracking-[.2em] text-[#bda786]">{item.category.toUpperCase()} / {item.publishedAt}</p>
+              <h2 className="mt-5 text-3xl font-black tracking-[-.04em]">{item.title}</h2>
+              <p className="my-6 text-sm leading-7 text-[#bcb3a6]">{item.summary}</p>
+              {item.youtubeId && isValidYouTubeId(item.youtubeId) && <YouTubePlayer videoId={item.youtubeId} title={item.title} />}
+              {item.sourceUrl && item.sourceUrl.startsWith("https://") && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-xs font-bold tracking-[.12em] text-[#d6bc94] underline">{item.sourceLabel ?? "VIEW SOURCE"} ↗</a>}
+            </article>)}
+          </div>
+        )}
+      </section>
+      <footer className="border-t border-white/15 px-6 py-10 text-xs leading-6 text-[#aaa094] md:px-12">MR. MONEY FC USA is an independent fan community, not affiliated with or endorsed by Asake or his management. Embedded videos remain hosted by YouTube.</footer>
+    </main>
+  );
+}
