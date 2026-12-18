@@ -33,15 +33,15 @@ export default function Home() {
           <nav aria-label="Main navigation" className="hidden items-center gap-9 lg:flex">
             <a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="#origin">OUR STORY</a>
             <a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="#culture">THE CULTURE</a>
-            <a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="#community">COMMUNITY</a><a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/updates">THE DISPATCH</a>
+            <a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/community">MEMBERS</a><a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/updates">THE DISPATCH</a>
           </nav>
-          <a href="#membership" className="hidden border border-[#bda786] px-7 py-4 text-[10px] font-bold tracking-[0.15em] text-[#e8d8bd] transition hover:bg-[#bda786] hover:text-[#10100f] lg:inline-block">THE MOVEMENT</a>
+          <a href="/community" className="hidden border border-[#bda786] px-7 py-4 text-[10px] font-bold tracking-[0.15em] text-[#e8d8bd] transition hover:bg-[#bda786] hover:text-[#10100f] lg:inline-block">THE MOVEMENT</a>
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} className="flex h-12 w-12 flex-col items-center justify-center gap-1.5 border border-white/20 lg:hidden">
             <span className="h-px w-5 bg-white" /><span className="h-px w-5 bg-white" />
           </button>
         </div>
         {menuOpen && <nav id="mobile-menu" aria-label="Mobile navigation" className="flex flex-col border-t border-white/10 bg-[#191714] px-6 lg:hidden">
-          {([["OUR STORY", "#origin"], ["THE CULTURE", "#culture"], ["COMMUNITY", "#community"], ["THE DISPATCH", "/updates"], ["THE MOVEMENT", "#membership"]] as const).map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)} className="border-b border-white/10 py-5 text-xs tracking-[0.17em]">{label}</a>)}
+          {([["OUR STORY", "#origin"], ["THE CULTURE", "#culture"], ["MEMBERS", "/community"], ["THE DISPATCH", "/updates"], ["THE MOVEMENT", "#membership"]] as const).map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)} className="border-b border-white/10 py-5 text-xs tracking-[0.17em]">{label}</a>)}
         </nav>}
       </header>
 
@@ -55,7 +55,7 @@ export default function Home() {
             <h1 className="text-[clamp(4.4rem,9vw,9.6rem)] font-black leading-[.87] tracking-[-.085em]">MORE<br />THAN<br /><span className="text-[#bda786]">MUSIC.</span></h1>
             <p className="mt-11 max-w-xl text-base leading-8 text-[#c5bdb1] md:text-lg">A shared history. A global family. An enduring appreciation for the sound, artistry and journey of Asake.</p>
             <div className="mt-11 flex flex-wrap items-center gap-8">
-              <a href="#membership" className="inline-flex min-h-14 items-center bg-[#c8b392] px-8 text-[11px] font-bold tracking-[0.13em] text-[#14110d] transition hover:bg-[#e1d1b7]">DISCOVER THE MOVEMENT <span className="ml-6 text-lg" aria-hidden="true">↗</span></a>
+              <a href="/community" className="inline-flex min-h-14 items-center bg-[#c8b392] px-8 text-[11px] font-bold tracking-[0.13em] text-[#14110d] transition hover:bg-[#e1d1b7]">DISCOVER THE MOVEMENT <span className="ml-6 text-lg" aria-hidden="true">↗</span></a>
               <a href="#origin" className="border-b border-[#bda786] pb-2 text-[11px] font-bold tracking-[0.15em]">OUR STORY</a>
             </div>
           </div>
@@ -90,7 +90,7 @@ export default function Home() {
 
       <section id="membership" className="bg-[#bda786] px-6 py-28 text-[#17130e] md:px-12 lg:py-40"><div className="mx-auto max-w-[1100px] text-center"><p className="text-[10px] font-bold tracking-[.28em]">04 / BELONG TO THE MOVEMENT</p><h2 className="mt-10 text-[clamp(4rem,9vw,10rem)] font-black leading-[.88] tracking-[-.08em]">THIS IS<br />YOUR<br />FAMILY.</h2><p className="mx-auto mt-10 max-w-xl text-base leading-8 text-[#30291f]">Founded in the USA. Open to the world. Built on genuine appreciation for Asake&apos;s music and journey. Membership will be free.</p><p className="mt-12 inline-flex min-h-14 items-center border border-[#17130e]/50 px-9 text-[11px] font-bold tracking-[.16em]">MEMBERSHIP OPENING SOON</p><p className="mt-7 text-[10px] font-bold tracking-[.2em]">NO MEMBERSHIP FEES. NO BORDERS.</p></div></section>
 
-      <footer className="bg-[#0c0b0a] px-6 pb-10 pt-20 md:px-12"><div className="mx-auto max-w-[1480px]"><div className="flex flex-col justify-between gap-12 border-b border-white/15 pb-20 lg:flex-row"><div><p className="text-3xl font-black tracking-[-.055em] md:text-4xl">MR. MONEY <span className="text-[#bda786]">FC USA.</span></p><p className="mt-5 text-xs font-bold tracking-[.18em] text-[#bda786]">FROM OMO OPE TO THE WORLD.</p></div><nav aria-label="Footer navigation" className="flex flex-col gap-5 text-[11px] font-bold tracking-[.15em] text-[#c7bdae]"><a href="#origin">OUR STORY</a><a href="#community">COMMUNITY</a><a href="/updates">THE DISPATCH</a><a href="/community-guidelines">GUIDELINES</a><a href="/privacy">PRIVACY</a><a href="https://www.instagram.com/mrmoneyfcusa/" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a></nav></div><div className="flex flex-col justify-between gap-8 pt-9 text-xs leading-6 text-[#a49b8e] md:flex-row"><p>© {new Date().getFullYear()} MR. MONEY FC USA.</p><p className="max-w-2xl">MR. MONEY FC USA is an independent, unofficial fan community. It is not affiliated with, endorsed by or operated by Asake, his record labels or management.</p></div></div></footer>
+      <footer className="bg-[#0c0b0a] px-6 pb-10 pt-20 md:px-12"><div className="mx-auto max-w-[1480px]"><div className="flex flex-col justify-between gap-12 border-b border-white/15 pb-20 lg:flex-row"><div><p className="text-3xl font-black tracking-[-.055em] md:text-4xl">MR. MONEY <span className="text-[#bda786]">FC USA.</span></p><p className="mt-5 text-xs font-bold tracking-[.18em] text-[#bda786]">FROM OMO OPE TO THE WORLD.</p></div><nav aria-label="Footer navigation" className="flex flex-col gap-5 text-[11px] font-bold tracking-[.15em] text-[#c7bdae]"><a href="#origin">OUR STORY</a><a href="/community">MEMBERS</a><a href="/updates">THE DISPATCH</a><a href="/community-guidelines">GUIDELINES</a><a href="/privacy">PRIVACY</a><a href="https://www.instagram.com/mrmoneyfcusa/" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a></nav></div><div className="flex flex-col justify-between gap-8 pt-9 text-xs leading-6 text-[#a49b8e] md:flex-row"><p>© {new Date().getFullYear()} MR. MONEY FC USA.</p><p className="max-w-2xl">MR. MONEY FC USA is an independent, unofficial fan community. It is not affiliated with, endorsed by or operated by Asake, his record labels or management.</p></div></div></footer>
     </main>
   );
 }
