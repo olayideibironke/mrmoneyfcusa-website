@@ -1,40 +1,108 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
-export const metadata: Metadata = {
-  title: "Members Community | MR. MONEY FC USA",
-  description: "A private global fan community for verified MR. MONEY FC USA members.",
-  robots: { index: false, follow: false },
-};
-
-const rooms = [
-  ["01", "THE JOURNEY", "Career milestones, defining moments and the road ahead."],
-  ["02", "THE SOUND", "New releases, albums, lyrics and production."],
-  ["03", "THE STAGE", "Concerts, tours and live performances."],
-  ["04", "THE FAMILY", "Connect with Asake fans across the world."],
-] as const;
+type Room = { id: string; title: string; description: string };
+type Post = { id: number; room_id: string; body: string; created_at: string; author_id: string };
+type Profile = { user_id: string; username: string; country: string | null };
 
 export default function CommunityPage() {
-  return (
-    <main id="main-content" className="min-h-screen bg-[#10100f] text-[#f4f0e7]">
-      <header className="border-b border-white/15 px-6 py-8 md:px-12">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-6">
-          <Link href="/" className="text-xl font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
-          <Link href="/" className="text-xs font-bold tracking-[.15em] text-[#bda786]">← HOME</Link>
-        </div>
+  const [phase, setPhase] = useState<"loading"|"guest"|"profile"|"ready"|"error">("loading");
+  const [userId, setUserId] = useState("");
+  const [username, setUsername] = useState("");
+  const [country, setCountry] = useState("");
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [roomId, setRoomId] = useState("journey");
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [draft, setDraft] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [reported, setReported] = useState<number[]>([]);
+
+  const loadPosts = useCallback(async (selectedRoom: string) => {
+    const { data, error } = await getSupabaseBrowser().from("forum_posts")
+      .select("id,room_id,body,created_at,author_id")
+      .eq("room_id", selectedRoom).order("created_at", { ascending: false }).limit(50);
+    if (error) { setMessage("Unable to load posts. Please try again."); return; }
+    setPosts((data ?? []).reverse() as Post[]);
+  }, []);
+
+  const initialize = useCallback(async () => {
+    const client = getSupabaseBrowser();
+    const { data: { user }, error } = await client.auth.getUser();
+    if (error || !user || !user.email_confirmed_at) { setPhase("guest"); return; }
+    setUserId(user.id);
+    const { data: profile, error: profileError } = await client.from("member_profiles")
+      .select("user_id,username,country").eq("user_id",user.id).maybeSingle();
+    if (profileError) { setMessage("Unable to check membership. Please try again."); setPhase("error"); return; }
+    if (!profile) {
+      setUsername(typeof user.user_metadata?.requested_username === "string" ? user.user_metadata.requested_username : "");
+      setCountry(typeof user.user_metadata?.requested_country === "string" ? user.user_metadata.requested_country : "");
+      setPhase("profile"); return;
+    }
+    const { data: roomData, error: roomsError } = await client.from("forum_rooms").select("id,title,description").order("id");
+    if (roomsError) { setMessage("Your account may be suspended or unavailable. Contact the moderators."); setPhase("error"); return; }
+    setUsername((profile as Profile).username);
+    setRooms((roomData ?? []) as Room[]);
+    setPhase("ready");
+    await loadPosts("journey");
+  }, [loadPosts]);
+
+  useEffect(() => { void initialize(); }, [initialize]);
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();setMessage("");
+    if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {setMessage("Username must be 3 to 24 letters, numbers or underscores.");return;}
+    setBusy(true);
+    const {error}=await getSupabaseBrowser().from("member_profiles")
+      .insert({user_id:userId,username,country:country.trim() || null});
+    setBusy(false);
+    if(error){setMessage(error.code==="23505"?"That username is already taken. Please choose another.":"Unable to create your profile. Please try again.");return;}
+    await initialize();
+  }
+
+  async function publish(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!draft.trim() || draft.length>2000 || busy) return;
+    setBusy(true);setMessage("");
+    const {error}=await getSupabaseBrowser().from("forum_posts")
+      .insert({room_id:roomId,author_id:userId,body:draft.trim()});
+    setBusy(false);
+    if(error){setMessage("Unable to publish. Check your membership and try again.");return;}
+    setDraft("");await loadPosts(roomId);
+  }
+
+  async function report(postId:number) {
+    const reason=window.prompt("Briefly describe the concern (10 to 500 characters).");
+    if(!reason)return;
+    if(reason.trim().length<10 || reason.trim().length>500){setMessage("Report reason must be 10 to 500 characters.");return;}
+    const {error}=await getSupabaseBrowser().from("forum_reports")
+      .insert({post_id:postId,reporter_id:userId,reason:reason.trim()});
+    if(error){setMessage("Unable to submit this report, or you have already reported this post.");return;}
+    setReported(previous=>[...previous,postId]);setMessage("Thank you. Your report has been submitted for review.");
+  }
+
+  async function signOut() {
+    await getSupabaseBrowser().auth.signOut();
+    setPhase("guest");setPosts([]);setUserId("");
+  }
+
+  return <main id="main-content" className="min-h-screen bg-[#10100f] px-6 py-10 text-[#f4f0e7] md:px-12">
+    <div className="mx-auto max-w-[1300px]">
+      <header className="flex flex-wrap items-center justify-between gap-5 border-b border-white/20 pb-8">
+        <Link href="/" className="text-xl font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
+        <div className="flex items-center gap-6"><Link href="/updates" className="text-xs font-bold tracking-[.1em] text-[#bda786]">THE DISPATCH</Link>{phase==="ready"&&<button onClick={signOut} className="text-xs font-bold tracking-[.1em]">SIGN OUT</button>}</div>
       </header>
-      <div className="mx-auto max-w-[1440px] px-6 py-24 md:px-12">
-        <p className="text-xs font-bold tracking-[.22em] text-[#bda786]">MEMBERS ONLY / COMING SOON</p>
-        <h1 className="mt-8 text-[clamp(3.8rem,9vw,9rem)] font-black leading-[.9] tracking-[-.08em]">THE INNER<br/><span className="text-[#bda786]">CIRCLE.</span></h1>
-        <p className="mt-10 max-w-2xl text-lg leading-8 text-[#c2b9ac]">An exclusive space in access, not in price. Membership will be free, global and available after email verification. Conversations will be private to registered members.</p>
-        <div className="mt-14 border-l-2 border-[#bda786] bg-white/[.035] px-7 py-6">
-          <h2 className="text-lg font-bold">Registration has not opened.</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#bcb3a6]">We are building secure authentication, moderation and privacy protections before admitting members. No chat messages or member details are being collected yet.</p>
-        </div>
-        <h2 className="mt-24 text-xs font-bold tracking-[.22em] text-[#bda786]">THE FOUR ROOMS</h2>
-        <div className="mt-7 border-t border-white/20">{rooms.map(([number,title,detail])=><div key={number} className="grid gap-5 border-b border-white/15 py-9 md:grid-cols-[80px_1fr_1fr] md:items-center"><span className="text-sm text-[#bda786]">{number}</span><h3 className="text-3xl font-black tracking-[-.05em]">{title}</h3><p className="text-sm leading-7 text-[#bcb3a6]">{detail}</p></div>)}</div>
-        <div className="mt-14 flex flex-wrap gap-7 text-xs font-bold tracking-[.12em]"><Link href="/community-guidelines" className="border-b border-[#bda786] pb-2">COMMUNITY GUIDELINES</Link><Link href="/privacy" className="border-b border-[#bda786] pb-2">PRIVACY</Link><Link href="/updates" className="border-b border-[#bda786] pb-2">EXPLORE THE DISPATCH</Link></div>
-      </div>
-    </main>
-  );
+      <p className="mt-16 text-xs font-bold tracking-[.22em] text-[#bda786]">THE INNER CIRCLE / PRIVATE</p>
+      <h1 className="mt-5 text-[clamp(3.5rem,8vw,7rem)] font-black leading-[.95] tracking-[-.07em]">THE FAMILY.</h1>
+      {phase==="loading"&&<p className="mt-10 text-[#c2b9ac]">Checking your membership...</p>}
+      {phase==="guest"&&<div className="mt-12 max-w-xl border-t border-[#bda786] pt-8"><h2 className="text-2xl font-black">MEMBERS ONLY.</h2><p className="mt-5 text-sm leading-7 text-[#c2b9ac]">Join free and verify your email to enter the private fan rooms. Visitors cannot view discussions.</p><Link href="/join" className="mt-9 inline-block bg-[#bda786] px-8 py-4 text-xs font-bold tracking-[.12em] text-[#10100f]">JOIN OR SIGN IN</Link></div>}
+      {phase==="error"&&<div className="mt-10"><p role="alert" className="text-[#e3c99f]">{message}</p><button onClick={()=>{setPhase("loading");void initialize();}} className="mt-5 border border-[#bda786] px-6 py-3 text-sm">RETRY</button><button onClick={signOut} className="ml-4 text-sm underline">SIGN OUT</button></div>}
+      {phase==="profile"&&<section className="mt-12 max-w-lg"><h2 className="text-2xl font-black">COMPLETE YOUR PROFILE.</h2><p className="mt-4 text-sm leading-7 text-[#c2b9ac]">Your email is verified. Choose a unique username to activate your free membership.</p><form onSubmit={saveProfile} className="mt-8 flex flex-col gap-6"><label className="text-xs font-bold">USERNAME<input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]{3,24}" value={username} onChange={e=>setUsername(e.target.value)} className="mt-2 w-full border border-white/20 bg-white/5 p-4 text-base"/></label><label className="text-xs font-bold">COUNTRY (OPTIONAL)<input maxLength={80} value={country} onChange={e=>setCountry(e.target.value)} className="mt-2 w-full border border-white/20 bg-white/5 p-4 text-base"/></label><button disabled={busy} className="bg-[#bda786] px-6 py-4 text-sm font-bold text-[#10100f] disabled:opacity-50">ACTIVATE MEMBERSHIP</button></form><p role="status" className="mt-5 text-sm text-[#e3c99f]">{message}</p></section>}
+      {phase==="ready"&&<section className="mt-12"><p className="text-sm text-[#c2b9ac]">Welcome, <strong className="text-[#e3c99f]">@{username}</strong>. This space is for verified members only.</p><div className="mt-10 grid gap-10 lg:grid-cols-[300px_1fr]"><nav aria-label="Private discussion rooms" className="flex flex-col gap-3">{rooms.map(room=><button key={room.id} onClick={()=>{setRoomId(room.id);setMessage("");void loadPosts(room.id);}} aria-current={roomId===room.id?"page":undefined} className={`border p-5 text-left ${roomId===room.id?"border-[#bda786] bg-[#bda786]/10":"border-white/15 hover:border-[#bda786]/60"}`}><span className="block text-lg font-black">{room.title.toUpperCase()}</span><span className="mt-2 block text-xs leading-5 text-[#c2b9ac]">{room.description}</span></button>)}</nav><div><h2 className="text-2xl font-black">{rooms.find(room=>room.id===roomId)?.title.toUpperCase()}</h2><div className="mt-7 min-h-48 border-y border-white/15 py-6">{posts.length===0?<p className="text-sm text-[#c2b9ac]">No messages yet. Start the conversation.</p>:posts.map(post=><article key={post.id} className="border-b border-white/10 py-5"><p className="text-xs text-[#bda786]">{post.author_id===userId?"YOU":"MEMBER"} · {new Date(post.created_at).toLocaleString()}</p><p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7">{post.body}</p>{post.author_id!==userId&&<button disabled={reported.includes(post.id)} onClick={()=>void report(post.id)} className="mt-3 text-xs text-[#bcb3a6] underline disabled:opacity-50">REPORT</button>}</article>)}</div><form onSubmit={publish} className="mt-7"><label htmlFor="forum-message" className="text-xs font-bold tracking-[.12em]">YOUR MESSAGE</label><textarea id="forum-message" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={2000} required rows={4} className="mt-3 w-full border border-white/20 bg-white/5 p-4 text-base" placeholder="Add something meaningful to the conversation..."/><div className="mt-4 flex flex-wrap items-center justify-between gap-5"><span className="text-xs text-[#bcb3a6]">{draft.length}/2000 characters</span><button disabled={busy||!draft.trim()} className="bg-[#bda786] px-7 py-4 text-xs font-bold tracking-[.1em] text-[#10100f] disabled:opacity-50">POST MESSAGE</button></div></form><p role="status" aria-live="polite" className="mt-5 text-sm text-[#e3c99f]">{message}</p><button onClick={()=>void loadPosts(roomId)} className="mt-3 text-xs text-[#bda786] underline">REFRESH MESSAGES</button></div></div></section>}
+      <footer className="mt-28 border-t border-white/15 py-9 text-xs leading-6 text-[#aaa094]">Respect the community. <Link href="/community-guidelines" className="underline">Guidelines</Link> · <Link href="/privacy" className="underline">Privacy</Link> · Independent and not affiliated with Asake.</footer>
+    </div>
+  </main>;
 }
