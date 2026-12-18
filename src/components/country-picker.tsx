@@ -10,7 +10,7 @@ export function CountryPicker({value,onChange,required=true}:{value:string;onCha
   const [open,setOpen] = useState(false);
   const [query,setQuery] = useState("");
   const [active,setActive] = useState(false);
-  const matches = useMemo(() => countries.filter(c => c.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0,12),[query]);
+  const matches = useMemo(() => countries.filter(c => c.name.toLowerCase().includes(query.trim().toLowerCase())),[query]);
   return <div className="relative">
     <label htmlFor="member-country" className="text-xs font-bold tracking-[.1em]">COUNTRY {required && <span aria-label="required" className="text-[#e3c99f]">*</span>}</label>
     <input id="member-country" type="text" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="member-country-options" autoComplete="off" placeholder="Type a country or select from the list" value={active ? query : value} onFocus={() => {setActive(true);setQuery("");setOpen(true);}} onChange={e => {setQuery(e.target.value);onChange("");setOpen(true);}} onBlur={() => {window.setTimeout(() => {setOpen(false);setActive(false);},120);}} required={required} title="Select a country from the suggestions" className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base"/>
