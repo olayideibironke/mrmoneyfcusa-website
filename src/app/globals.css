@@ -5,3 +5,7 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--ink); color: var(--ivory); font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--champagne); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Keyboard navigation remains visible against dark and light sections. */
+:focus-visible { outline: 3px solid #e8c88f; outline-offset: 4px; }
+#main-content { isolation: isolate; }
