@@ -45,22 +45,22 @@ export default function Home() {
         </nav>}
       </header>
 
-      <section id="top" className="relative isolate flex min-h-[760px] items-center overflow-hidden border-b border-white/10 lg:min-h-[850px]">
+      <section id="top" className="relative isolate flex min-h-[760px] items-center overflow-hidden border-b border-white/10 xl:min-h-[850px]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{background:"radial-gradient(ellipse at 82% 42%,rgba(165,132,91,.2),transparent 42%),linear-gradient(120deg,#10100f 25%,#201c17 75%,#0b0b0a)"}} />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-44 top-1/2 h-[620px] w-[620px] -translate-y-1/2 rounded-full border border-[#bda786]/20 lg:right-[-70px] lg:h-[760px] lg:w-[760px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full border border-[#bda786]/20 lg:right-[70px] lg:h-[580px] lg:w-[580px]" />
-        <div className="relative mx-auto grid w-full max-w-[1480px] gap-16 px-6 py-28 md:px-12 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-44 top-1/2 h-[620px] w-[620px] -translate-y-1/2 rounded-full border border-[#bda786]/20 xl:right-[-70px] xl:h-[min(58vw,760px)] xl:w-[min(58vw,760px)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full border border-[#bda786]/20 xl:right-[5vw] xl:h-[min(44vw,580px)] xl:w-[min(44vw,580px)]" />
+        <div className="relative mx-auto grid w-full max-w-[1480px] min-w-0 gap-12 px-6 py-28 md:px-12 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)] xl:items-center">
           <div>
             <p className="mb-10 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.23em] text-[#d4bea0]"><span className="h-px w-10 bg-[#bda786]" />THE GLOBAL ASAKE FAN MOVEMENT</p>
-            <h1 className="text-[clamp(4.4rem,9vw,9.6rem)] font-black leading-[.87] tracking-[-.085em]">MORE<br />THAN<br /><span className="text-[#bda786]">MUSIC.</span></h1>
+            <h1 className="text-[clamp(3.6rem,10vw,7rem)] xl:text-[clamp(5.4rem,7.8vw,8.5rem)] font-black leading-[.87] tracking-[-.085em]">MORE<br />THAN<br /><span className="text-[#bda786]">MUSIC.</span></h1>
             <p className="mt-11 max-w-xl text-base leading-8 text-[#c5bdb1] md:text-lg">A shared history. A global family. An enduring appreciation for the sound, artistry and journey of Asake.</p>
             <div className="mt-11 flex flex-wrap items-center gap-8">
               <a href="/community" className="inline-flex min-h-14 items-center bg-[#c8b392] px-8 text-[11px] font-bold tracking-[0.13em] text-[#14110d] transition hover:bg-[#e1d1b7]">DISCOVER THE MOVEMENT <span className="ml-6 text-lg" aria-hidden="true">↗</span></a>
               <a href="#origin" className="border-b border-[#bda786] pb-2 text-[11px] font-bold tracking-[0.15em]">OUR STORY</a>
             </div>
           </div>
-          <div className="relative hidden min-h-[430px] items-center justify-center lg:flex">
-            <div className="flex h-[360px] w-[360px] flex-col items-center justify-center rounded-full border border-[#bda786]/50 bg-[#171511]/60 text-center shadow-[0_0_100px_rgba(188,167,133,.09)]">
+          <div className="relative hidden min-h-[430px] min-w-0 items-center justify-center xl:flex">
+            <div className="flex aspect-square w-[min(100%,360px)] flex-col items-center justify-center rounded-full border border-[#bda786]/50 bg-[#171511]/60 text-center shadow-[0_0_100px_rgba(188,167,133,.09)]">
               <span className="text-[10px] tracking-[0.35em] text-[#bda786]">EST. 2026</span>
               <span className="my-8 h-px w-16 bg-[#bda786]/70" />
               <span className="text-5xl font-black leading-[.93] tracking-[-.07em]">MR.<br />MONEY<br />FC USA</span>
@@ -73,12 +73,12 @@ export default function Home() {
       </section>
 
       <section id="origin" className="mx-auto grid max-w-[1480px] gap-14 px-6 py-28 md:px-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-24 lg:py-40">
-        <div><p className="mb-8 text-[10px] font-bold tracking-[.25em] text-[#bda786]">01 / OUR ORIGIN</p><h2 className="text-[clamp(3.4rem,6.5vw,7rem)] font-black leading-[.94] tracking-[-.075em]">EVERY<br />LEGACY<br />HAS A<br /><span className="text-[#bda786]">BEGINNING.</span></h2></div>
+        <div><p className="mb-8 text-[10px] font-bold tracking-[.25em] text-[#bda786]">01 / OUR ORIGIN</p><h2 className="text-[clamp(2.7rem,5.5vw,6.2rem)] font-black leading-[.94] tracking-[-.075em]">EVERY<br />LEGACY<br />HAS A<br /><span className="text-[#bda786]">BEGINNING.</span></h2></div>
         <div className="flex flex-col justify-end"><div className="mb-10 h-px bg-[#bda786]/50" /><p className="max-w-xl text-2xl font-medium leading-[1.5] tracking-[-.025em] md:text-3xl">It began with a sound, a moment and a belief in what the future could become.</p><div className="mt-9 max-w-xl space-y-6 text-[15px] leading-8 text-[#aca397]"><p>Our founding story reaches back to 2022 and the arrival of Omo Ope. From those early days, the music became the soundtrack to a remarkable artistic journey.</p><p>Founded in the United States, MR. MONEY FC USA brings together supporters from every corner of the world to celebrate the artistry, preserve the moments and connect the people.</p></div><p className="mt-12 border-l-2 border-[#bda786] pl-6 text-xs font-bold uppercase tracking-[.17em] text-[#d9c7aa]">From Omo Ope to the World.</p></div>
       </section>
 
       <section id="culture" className="bg-[#eae5dc] text-[#171512]"><div className="mx-auto max-w-[1480px] px-6 py-28 md:px-12 lg:py-36">
-        <div className="flex flex-col justify-between gap-8 border-b border-black/20 pb-10 md:flex-row md:items-end"><div><p className="mb-7 text-[10px] font-bold tracking-[.25em] text-[#806a4e]">02 / THE CULTURE</p><h2 className="text-[clamp(3.5rem,7vw,7.5rem)] font-black leading-[.93] tracking-[-.075em]">THE SOUND.<br />THE STORY.</h2></div><p className="max-w-xs text-sm leading-7 text-[#5e574e]">A living appreciation of the artistry, influence and moments that define the journey.</p></div>
+        <div className="flex flex-col justify-between gap-8 border-b border-black/20 pb-10 md:flex-row md:items-end"><div><p className="mb-7 text-[10px] font-bold tracking-[.25em] text-[#806a4e]">02 / THE CULTURE</p><h2 className="text-[clamp(2.8rem,6.5vw,7rem)] font-black leading-[.93] tracking-[-.075em]">THE SOUND.<br />THE STORY.</h2></div><p className="max-w-xs text-sm leading-7 text-[#5e574e]">A living appreciation of the artistry, influence and moments that define the journey.</p></div>
         <div className="grid md:grid-cols-3">{chapters.map(chapter => <article key={chapter.year} className="group border-b border-black/20 py-12 md:border-b-0 md:border-r md:px-9 md:first:pl-0 md:last:border-r-0"><p className="text-xs font-bold tracking-[.2em] text-[#806a4e]">{chapter.year}</p><div className="mt-20 h-px w-12 bg-[#806a4e] transition-all duration-500 group-hover:w-24" /><h3 className="mt-7 text-2xl font-black tracking-[-.04em]">{chapter.title}</h3><p className="mt-4 max-w-xs text-sm leading-7 text-[#625a50]">{chapter.detail}</p></article>)}</div>
       </div></section>
 
@@ -88,7 +88,7 @@ export default function Home() {
         <p className="mt-7 text-xs text-[#a79e91]">Chat rooms are planned. Member registration and moderation are not yet live.</p>
       </section>
 
-      <section id="membership" className="bg-[#bda786] px-6 py-28 text-[#17130e] md:px-12 lg:py-40"><div className="mx-auto max-w-[1100px] text-center"><p className="text-[10px] font-bold tracking-[.28em]">04 / BELONG TO THE MOVEMENT</p><h2 className="mt-10 text-[clamp(4rem,9vw,10rem)] font-black leading-[.88] tracking-[-.08em]">THIS IS<br />YOUR<br />FAMILY.</h2><p className="mx-auto mt-10 max-w-xl text-base leading-8 text-[#30291f]">Founded in the USA. Open to the world. Built on genuine appreciation for Asake&apos;s music and journey. Membership will be free.</p><p className="mt-12 inline-flex min-h-14 items-center border border-[#17130e]/50 px-9 text-[11px] font-bold tracking-[.16em]">MEMBERSHIP OPENING SOON</p><p className="mt-7 text-[10px] font-bold tracking-[.2em]">NO MEMBERSHIP FEES. NO BORDERS.</p></div></section>
+      <section id="membership" className="bg-[#bda786] px-6 py-28 text-[#17130e] md:px-12 lg:py-40"><div className="mx-auto max-w-[1100px] text-center"><p className="text-[10px] font-bold tracking-[.28em]">04 / BELONG TO THE MOVEMENT</p><h2 className="mt-10 text-[clamp(3.6rem,9vw,9rem)] font-black leading-[.88] tracking-[-.08em]">THIS IS<br />YOUR<br />FAMILY.</h2><p className="mx-auto mt-10 max-w-xl text-base leading-8 text-[#30291f]">Founded in the USA. Open to the world. Built on genuine appreciation for Asake&apos;s music and journey. Membership will be free.</p><p className="mt-12 inline-flex min-h-14 items-center border border-[#17130e]/50 px-9 text-[11px] font-bold tracking-[.16em]">MEMBERSHIP OPENING SOON</p><p className="mt-7 text-[10px] font-bold tracking-[.2em]">NO MEMBERSHIP FEES. NO BORDERS.</p></div></section>
 
       <footer className="bg-[#0c0b0a] px-6 pb-10 pt-20 md:px-12"><div className="mx-auto max-w-[1480px]"><div className="flex flex-col justify-between gap-12 border-b border-white/15 pb-20 lg:flex-row"><div><p className="text-3xl font-black tracking-[-.055em] md:text-4xl">MR. MONEY <span className="text-[#bda786]">FC USA.</span></p><p className="mt-5 text-xs font-bold tracking-[.18em] text-[#bda786]">FROM OMO OPE TO THE WORLD.</p></div><nav aria-label="Footer navigation" className="flex flex-col gap-5 text-[11px] font-bold tracking-[.15em] text-[#c7bdae]"><a href="#origin">OUR STORY</a><a href="/community">MEMBERS</a><a href="/updates">THE DISPATCH</a><a href="/community-guidelines">GUIDELINES</a><a href="/privacy">PRIVACY</a><a href="https://www.instagram.com/mrmoneyfcusa/" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a></nav></div><div className="flex flex-col justify-between gap-8 pt-9 text-xs leading-6 text-[#a49b8e] md:flex-row"><p>© {new Date().getFullYear()} MR. MONEY FC USA.</p><p className="max-w-2xl">MR. MONEY FC USA is an independent, unofficial fan community. It is not affiliated with, endorsed by or operated by Asake, his record labels or management.</p></div></div></footer>
     </main>
