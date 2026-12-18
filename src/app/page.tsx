@@ -19,7 +19,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <main className="overflow-x-hidden bg-[#10100f] text-[#f4f0e7]">
+    <main id="main-content" className="overflow-x-hidden bg-[#10100f] text-[#f4f0e7]">
       <div className="border-b border-white/10 bg-[#191714] px-5 py-3 text-center text-[9px] font-semibold uppercase tracking-[0.24em] text-[#c7b89f] sm:text-[10px]">
         Independent in identity. United by the music.
       </div>
