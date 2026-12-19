@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { awardEntries } from "@/lib/awards";
 
 export default function AwardsPage() {
@@ -11,10 +11,10 @@ export default function AwardsPage() {
   const [status,setStatus] = useState("All results");
   const [year,setYear] = useState("All years");
   const years = ["All years",...new Set(awardEntries.map(item=>String(item.year)))].sort((a,b)=>a==="All years"?-1:b==="All years"?1:Number(b)-Number(a));
-  const filtered = useMemo(()=>awardEntries.filter(item=>{
+  const filtered = awardEntries.filter(item=>{
     const haystack = [item.ceremony,item.category,item.work,String(item.year)].join(" ").toLowerCase();
     return haystack.includes(search.toLowerCase().trim()) && (status==="All results"||item.result===status) && (year==="All years"||String(item.year)===year);
-  }),[search,status,year]);
+  });
   return <main id="main-content" className="min-h-screen bg-[#10100f] text-[#f4f0e7]">
     <header className="border-b border-white/15 px-6 py-8 md:px-12"><div className="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-5"><Link href="/" className="text-xl font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link><Link href="/updates?category=Awards" className="text-xs font-bold tracking-[.15em] text-[#bda786]">AWARDS DISPATCH</Link></div></header>
     <div className="mx-auto max-w-[1300px] px-6 pb-28 pt-20 md:px-12">
