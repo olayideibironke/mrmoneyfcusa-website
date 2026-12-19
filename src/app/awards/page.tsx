@@ -6,6 +6,8 @@ import { awardEntries } from "@/lib/awards";
 
 export default function AwardsPage() {
   const [search,setSearch] = useState("");
+  const wins = awardEntries.filter(item=>item.result==="Won").length;
+  const nominations = awardEntries.filter(item=>item.result==="Nominated").length;
   const [status,setStatus] = useState("All results");
   const [year,setYear] = useState("All years");
   const years = ["All years",...new Set(awardEntries.map(item=>String(item.year)))];
@@ -19,7 +21,12 @@ export default function AwardsPage() {
       <p className="text-xs font-bold tracking-[.24em] text-[#bda786]">THE CULTURAL ARCHIVE / RECOGNITION</p>
       <h1 className="mt-7 text-[clamp(3.2rem,9vw,8rem)] font-black leading-[.92] tracking-[-.08em]">THE <span className="text-[#bda786]">HONORS.</span></h1>
       <p className="mt-8 max-w-3xl text-base leading-8 text-[#c2b9ac]">A sourced record of Asake&apos;s award wins and nominations. Each entry links to supporting information. Nominations are never presented as wins, and upcoming ceremonies are not treated as decided.</p>
-      <div className="mt-14 grid gap-4 border-y border-white/20 py-7 md:grid-cols-[2fr_1fr_1fr]">
+      <div className="mt-12 grid gap-4 sm:grid-cols-3" aria-label="Documented awards overview">
+        <div className="border border-white/20 p-6"><p className="text-4xl font-black text-[#f4f0e7]">{awardEntries.length}</p><p className="mt-3 text-xs font-bold tracking-[.12em] text-[#bda786]">DOCUMENTED ENTRIES</p></div>
+        <div className="border border-white/20 p-6"><p className="text-4xl font-black text-[#f4f0e7]">{wins}</p><p className="mt-3 text-xs font-bold tracking-[.12em] text-[#bda786]">CONFIRMED WINS</p></div>
+        <div className="border border-white/20 p-6"><p className="text-4xl font-black text-[#f4f0e7]">{nominations}</p><p className="mt-3 text-xs font-bold tracking-[.12em] text-[#bda786]">NOMINATION ENTRIES</p></div>
+      </div>
+      <div className="mt-10 grid gap-4 border-y border-white/20 py-7 md:grid-cols-[2fr_1fr_1fr]">
         <div><label htmlFor="award-search" className="mb-3 block text-xs font-bold tracking-[.12em] text-[#bda786]">SEARCH AWARD OR SONG</label><input id="award-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Grammy, MOBO, MMS..." className="w-full border border-white/25 bg-[#1c1a17] px-5 py-4 text-white outline-none placeholder:text-[#8c8378] focus:border-[#bda786]"/></div>
         <div><label htmlFor="award-result" className="mb-3 block text-xs font-bold tracking-[.12em] text-[#bda786]">RESULT</label><select id="award-result" value={status} onChange={e=>setStatus(e.target.value)} className="w-full border border-white/25 bg-[#1c1a17] px-5 py-4 text-white">{["All results","Won","Nominated"].map(v=><option key={v}>{v}</option>)}</select></div>
         <div><label htmlFor="award-year" className="mb-3 block text-xs font-bold tracking-[.12em] text-[#bda786]">YEAR</label><select id="award-year" value={year} onChange={e=>setYear(e.target.value)} className="w-full border border-white/25 bg-[#1c1a17] px-5 py-4 text-white">{years.map(v=><option key={v}>{v}</option>)}</select></div>
