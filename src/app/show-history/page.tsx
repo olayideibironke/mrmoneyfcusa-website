@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { showMilestones } from "@/lib/show-history";
 
 export default function ShowHistoryPage() {
@@ -10,10 +10,10 @@ export default function ShowHistoryPage() {
   const [year,setYear] = useState("All years");
   const countries = ["All countries",...new Set(showMilestones.map(item=>item.country))];
   const years = ["All years",...new Set(showMilestones.map(item=>item.date.slice(0,4)))].sort((a,b)=>a==="All years"?-1:b==="All years"?1:b.localeCompare(a));
-  const filtered = useMemo(()=>showMilestones.filter(item=>{
+  const filtered = showMilestones.filter(item=>{
     const text = [item.venue,item.city,item.country,item.tour,item.date,item.note].join(" ").toLowerCase();
     return text.includes(query.trim().toLowerCase()) && (country==="All countries"||item.country===country) && (year==="All years"||item.date.startsWith(year));
-  }),[query,country,year]);
+  });
   return <main className="min-h-screen bg-[#10100f] text-[#f4f0e7]">
     <header className="border-b border-white/15 px-6 py-8 md:px-12"><div className="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-5">
       <Link href="/" className="text-xl font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
