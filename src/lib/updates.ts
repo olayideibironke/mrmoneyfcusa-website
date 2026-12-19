@@ -60,8 +60,8 @@ export const updates: FanUpdate[] = [
     category: "Awards",
     publishedAt: "APR 27, 2025",
     summary: "The Headies' official 2025 recap lists Lonely at the Top as Song of the Year. A milestone for the Work of Art era.",
-    sourceLabel: "THE HEADIES OFFICIAL RECAP",
-    sourceUrl: "https://www.youtube.com/watch?v=482R8zZ9vyY",
+    sourceLabel: "THE HEADIES OFFICIAL WINNERS REGISTER",
+    sourceUrl: "https://theheadies.com/17th-headies-nominees-winners/",
   },
   {
     slug: "asake-headies-2026-nominations",
