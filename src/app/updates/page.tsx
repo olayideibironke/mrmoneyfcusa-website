@@ -27,6 +27,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
         <p className="mt-9 max-w-2xl text-lg leading-8 text-[#c2b9ac]">Music. Awards. Tours. The moments worth remembering. An independent fan-curated home for updates and official video links.</p>
       </section>
       <section className="mx-auto max-w-[1440px] px-6 pb-32 md:px-12" aria-label="Latest updates">
+        <Link href="/archive" className="mb-8 inline-flex min-h-14 items-center border border-[#bda786] px-7 text-xs font-bold tracking-[.13em] text-[#e5d2b4] transition hover:bg-[#bda786] hover:text-[#10100f]">EXPLORE ARENAS, LIVE SHOWS & ALBUMS ↗</Link>
         <nav aria-label="Filter updates" className="flex flex-wrap gap-3 border-y border-white/20 py-7">
           {updateCategories.map(item => <Link key={item} href={item === "All" ? "/updates" : `/updates?category=${encodeURIComponent(item)}`} aria-current={item === selected ? "page" : undefined} className={`border px-5 py-3 text-[11px] font-bold tracking-[.12em] transition ${item === selected ? "border-[#bda786] bg-[#bda786] text-[#10100f]" : "border-white/20 text-[#c6bdae] hover:border-[#bda786]"}`}>{item.toUpperCase()}</Link>)}
         </nav>
