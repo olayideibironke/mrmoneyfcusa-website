@@ -14,15 +14,15 @@ export default function ShowHistoryPage() {
     const text = [item.venue,item.city,item.country,item.tour,item.date,item.note].join(" ").toLowerCase();
     return text.includes(query.trim().toLowerCase()) && (country==="All countries"||item.country===country) && (year==="All years"||item.date.startsWith(year));
   });
-  return <main className="min-h-screen bg-[#10100f] text-[#f4f0e7]">
+  return <main id="main-content" className="min-h-screen bg-[#10100f] text-[#f4f0e7]">
     <header className="border-b border-white/15 px-6 py-8 md:px-12"><div className="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-5">
       <Link href="/" className="text-xl font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
-      <Link href="/archive" className="text-xs font-bold tracking-[.15em] text-[#bda786]">WATCH THE PERFORMANCES</Link>
+      <nav aria-label="Live show navigation" className="flex flex-wrap gap-5"><Link href="/upcoming-shows" className="text-xs font-bold tracking-[.15em] text-[#bda786]">UPCOMING SHOWS</Link><Link href="/archive" className="text-xs font-bold tracking-[.15em] text-[#bda786]">WATCH PERFORMANCES</Link></nav>
     </div></header>
     <div className="mx-auto max-w-[1300px] px-6 pb-28 pt-20 md:px-12">
       <p className="text-xs font-bold tracking-[.24em] text-[#bda786]">THE ARCHIVE / LIVE HISTORY</p>
       <h1 className="mt-7 text-[clamp(3rem,8vw,7rem)] font-black leading-[.95] tracking-[-.07em]">THE ROAD <span className="text-[#bda786]">TO THE WORLD.</span></h1>
-      <p className="mt-8 max-w-3xl text-base leading-8 text-[#c2b9ac]">A growing record of documented arena and venue milestones. Each entry links to its source. When we have a verified YouTube recording, you can open it in our performance archive.</p>
+      <p className="mt-8 max-w-3xl text-base leading-8 text-[#c2b9ac]">A growing record of documented arena and venue milestones. Each entry links to its source, and available recordings open directly on YouTube. Looking for a future concert? Visit the upcoming-shows calendar.</p>
       <div className="mt-14 grid gap-4 border-y border-white/20 py-7 md:grid-cols-[2fr_1fr_1fr]">
         <div><label htmlFor="history-search" className="mb-3 block text-xs font-bold tracking-[.12em] text-[#bda786]">SEARCH VENUE, CITY, TOUR OR YEAR</label><input id="history-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="London, Brooklyn, Lungu Boy, 2024..." className="w-full border border-white/25 bg-[#1c1a17] px-5 py-4 text-base text-white outline-none placeholder:text-[#8c8378] focus:border-[#bda786]"/></div>
         <div><label htmlFor="history-country" className="mb-3 block text-xs font-bold tracking-[.12em] text-[#bda786]">COUNTRY</label><select id="history-country" value={country} onChange={e=>setCountry(e.target.value)} className="w-full border border-white/25 bg-[#1c1a17] px-5 py-4 text-base text-white focus:border-[#bda786]">{countries.map(item=><option key={item}>{item}</option>)}</select></div>
