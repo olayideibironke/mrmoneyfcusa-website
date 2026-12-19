@@ -36,15 +36,18 @@ export default function ModerationPage() {
       setPhase("ready");
       await refresh();
     }
+    const { data: { subscription } } = getSupabaseBrowser().auth.onAuthStateChange(event => {
+      if (event === "SIGNED_OUT") window.location.replace("/join");
+    });
     void init();
-    return ()=>{mounted=false;};
+    return ()=>{mounted=false;subscription.unsubscribe();};
   },[]);
 
   async function removePost(id:number){
     if(busy!==null)return;
     if(!window.confirm("Remove this message from member discussions?"))return;
     setBusy(id);setMessage("");
-    const {error}=await getSupabaseBrowser().from("forum_posts").update({removed_at:new Date().toISOString()}).eq("id",id).is("removed_at",null);
+    const {error}=await getSupabaseBrowser().from("forum_posts").update({removed_at:new Date().toISOString()}).eq("id",id).is("removed_at",null).select("id").single();
     if(error){setMessage("Unable to remove message. Please try again.");}
     else {setMessage("Message removed from member discussions.");await refresh();}
     setBusy(null);

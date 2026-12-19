@@ -4,6 +4,9 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "MR. MONEY FC USA | Independent Asake Fan Community",
   description: "From Omo Ope to the World. A premium, independent global community celebrating Asake's music, journey and culture.",
+  metadataBase: new URL("https://mrmoneyfcusa-website.vercel.app"),
+  openGraph: { type: "website", siteName: "MR. MONEY FC USA", title: "MR. MONEY FC USA", description: "From Omo Ope to the World. Independent Asake fan community." },
+  twitter: { card: "summary_large_image" },
   robots: { index: false, follow: false },
 };
 

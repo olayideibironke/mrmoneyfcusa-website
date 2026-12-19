@@ -9,3 +9,7 @@ body { margin: 0; background: var(--ink); color: var(--ivory); font-family: Aria
 /* Keyboard navigation remains visible against dark and light sections. */
 :focus-visible { outline: 3px solid #e8c88f; outline-offset: 4px; }
 #main-content { isolation: isolate; }
+
+h1, h2, article { overflow-wrap: anywhere; }
+button:enabled { cursor: pointer; }
+:focus-visible { box-shadow: 0 0 0 4px #10100f; }
