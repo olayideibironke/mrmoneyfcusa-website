@@ -47,7 +47,7 @@ export default function UpcomingShowsPage() {
     <div className="mx-auto max-w-[1300px] px-6 pb-28 pt-20 md:px-12">
       <p className="text-xs font-bold tracking-[.24em] text-[#bda786]">THE LIVE CALENDAR / UPCOMING</p>
       <h1 className="mt-7 text-[clamp(3.1rem,8vw,7.5rem)] font-black leading-[.95] tracking-[-.075em]">THE NEXT <span className="text-[#bda786]">STAGE.</span></h1>
-      <p className="mt-8 max-w-3xl text-base leading-8 text-[#c2b9ac]">A carefully curated list of upcoming performances. Dates are shown only while they are still in the future. Listings are based on published event information, not a guarantee of an artist appearance or ticket availability. Check the organizer for schedule changes and tickets.</p>
+      <p className="mt-8 max-w-3xl text-base leading-8 text-[#c2b9ac]">A carefully curated list of upcoming performances. Listings remain visible through the advertised event date and are removed from the upcoming calendar the following day. Listings are based on published event information, not a guarantee of an artist appearance or ticket availability. Check the organizer for schedule changes and tickets.</p>
       <div className="mt-14 border-t border-white/20">
         {upcoming.length ? upcoming.map(show => <article key={show.date+show.title} className="grid gap-6 border-b border-white/20 py-10 md:grid-cols-[210px_1fr]">
           <div><p className="text-xs font-bold tracking-[.16em] text-[#bda786]">EVENT DATE</p><p className="mt-3 text-xl font-black">{formatDate(show.date)}</p></div>
