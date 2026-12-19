@@ -28,6 +28,7 @@ export default function ArchivePage() {
       <p className="text-xs font-bold tracking-[.24em] text-[#bda786]">THE CULTURAL ARCHIVE / 001</p>
       <h1 className="mt-7 text-[clamp(3.3rem,9vw,8rem)] font-black leading-[.92] tracking-[-.08em]">THE <span className="text-[#bda786]">STAGE.</span><br />THE SOUND.</h1>
       <p className="mt-9 max-w-3xl text-base leading-8 text-[#c2b9ac]">Find a show by venue, city or year. Explore the albums and songs that shaped the journey. Watch available performances right here through YouTube.</p>
+      <Link href="/show-history" className="mt-8 inline-flex min-h-12 items-center border-b border-[#bda786] text-xs font-bold tracking-[.13em] text-[#d6bc94]">EXPLORE DOCUMENTED ARENAS & TOUR HISTORY ↗</Link>
       <div className="mt-14 flex flex-wrap gap-3 border-y border-white/20 py-6" role="group" aria-label="Archive section">
         {(["performances","music"] as const).map(item => <button key={item} type="button" onClick={()=>setTab(item)} aria-pressed={tab===item} className={`border px-6 py-4 text-xs font-bold tracking-[.14em] transition active:scale-[.98] ${tab===item?"border-[#bda786] bg-[#bda786] text-[#10100f]":"border-white/20 text-[#c6bdae] hover:border-[#bda786]"}`}>{item==="performances"?"ARENAS & PERFORMANCES":"ALBUMS & SONGS"}</button>)}
       </div>
