@@ -10,10 +10,24 @@ export function CountryPicker({value,onChange,required=true}:{value:string;onCha
   const [open,setOpen] = useState(false);
   const [query,setQuery] = useState("");
   const [active,setActive] = useState(false);
+  const [index,setIndex] = useState(0);
   const matches = useMemo(() => countries.filter(c => c.name.toLowerCase().includes(query.trim().toLowerCase())),[query]);
   return <div className="relative">
     <label htmlFor="member-country" className="text-xs font-bold tracking-[.1em]">COUNTRY {required && <span aria-label="required" className="text-[#e3c99f]">*</span>}</label>
-    <input id="member-country" type="text" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="member-country-options" autoComplete="off" placeholder="Type a country or select from the list" value={active ? query : value} onFocus={() => {setActive(true);setQuery("");setOpen(true);}} onChange={e => {setQuery(e.target.value);onChange("");setOpen(true);}} onBlur={() => {window.setTimeout(() => {setOpen(false);setActive(false);},120);}} required={required} title="Select a country from the suggestions" className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base"/>
-    {open && <div id="member-country-options" role="listbox" className="absolute z-50 mt-1 max-h-60 w-full overflow-auto border border-[#bda786]/50 bg-[#191714] shadow-xl">{matches.length ? matches.map(c => <button key={c.code} type="button" role="option" aria-selected={value===c.name} onMouseDown={e=>e.preventDefault()} onClick={()=>{onChange(c.name);setQuery(c.name);setOpen(false);setActive(false);}} className="block w-full px-4 py-3 text-left text-sm hover:bg-[#bda786]/20 focus:bg-[#bda786]/20">{c.name}</button>) : <p className="px-4 py-3 text-sm text-[#c2b9ac]">No matching country</p>}</div>}
+    <input id="member-country" type="text" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? "member-country-options" : undefined}
+      aria-activedescendant={open && matches[index] ? "country-"+matches[index].code : undefined}
+      onKeyDown={event => {
+        if (event.key === "Escape") {setOpen(false);setActive(false);return;}
+        if (open && event.key === "Enter" && matches[index]) {
+          event.preventDefault();
+          onChange(matches[index].name);setOpen(false);setActive(false);return;
+        }
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const next = open ? Math.max(0,Math.min(matches.length-1,index+(event.key==="ArrowDown"?1:-1))) : 0;
+        setOpen(true);setIndex(next);
+        requestAnimationFrame(()=>document.getElementById("country-"+matches[next]?.code)?.scrollIntoView({block:"nearest"}));
+      }} autoComplete="off" placeholder="Type a country or select from the list" value={active ? query : value} onFocus={() => {setIndex(0);setActive(true);setQuery("");setOpen(true);}} onChange={e => {setIndex(0);setActive(true);setQuery(e.target.value);onChange("");setOpen(true);}} onBlur={() => {setOpen(false);setActive(false);}} required={required} title="Select a country from the suggestions" className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-4 text-base"/>
+    {open && <div id="member-country-options" role="listbox" className="absolute z-50 mt-1 max-h-60 w-full overflow-auto border border-[#bda786]/50 bg-[#191714] shadow-xl">{matches.length ? matches.map((c,i) => <button tabIndex={-1} id={"country-"+c.code} data-active={i===index} key={c.code} type="button" role="option" aria-selected={value===c.name} onMouseDown={e=>e.preventDefault()} onClick={()=>{onChange(c.name);setQuery(c.name);setOpen(false);setActive(false);}} className="block data-[active=true]:bg-[#bda786]/20 w-full px-4 py-3 text-left text-sm hover:bg-[#bda786]/20 focus:bg-[#bda786]/20">{c.name}</button>) : <p className="px-4 py-3 text-sm text-[#c2b9ac]">No matching country</p>}</div>}
   </div>;
 }

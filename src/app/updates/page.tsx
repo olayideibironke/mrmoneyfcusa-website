@@ -39,8 +39,8 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
         {filtered.length === 0 ? (
           <div className="border-b border-white/15 py-28 text-center">
             <p className="text-xs font-bold tracking-[.22em] text-[#bda786]">THE STORY CONTINUES</p>
-            <h2 className="mt-6 text-3xl font-black tracking-[-.05em] md:text-5xl">FIRST DISPATCH COMING SOON.</h2>
-            <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-[#bcb3a6]">We are preparing a carefully sourced editorial feed. We will not publish unverified music releases, award claims or tour dates.</p>
+            <h2 className="mt-6 text-3xl font-black tracking-[-.05em] md:text-5xl">NO STORIES IN THIS CATEGORY.</h2>
+            <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-[#bcb3a6]"><Link href="/updates" className="underline">Browse all updates</Link></p>
           </div>
         ) : (
           <div className="grid gap-12 py-14 lg:grid-cols-2">
