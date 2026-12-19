@@ -38,10 +38,11 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
           </div>
         ) : (
           <div className="grid gap-12 py-14 lg:grid-cols-2">
-            {filtered.map(item => <article key={item.slug} className="border-b border-white/15 pb-12">
+            {filtered.map(item => <article key={item.slug} className={`border-b border-white/15 pb-12 ${item.slug === "asake-in-god-we-trust-documentary" ? "lg:col-span-2" : ""}`}>
+              {item.slug === "asake-in-god-we-trust-documentary" && <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-y border-[#bda786]/40 py-5"><p className="text-xs font-bold tracking-[.2em] text-[#bda786]">THE FIRST DISPATCH / FEATURE FILM</p><p className="text-xs tracking-[.12em] text-[#c2b9ac]">OFFICIAL ASAKE DOCUMENTARY · 68 MIN</p></div>}
               <p className="text-[10px] font-bold tracking-[.2em] text-[#bda786]">{item.category.toUpperCase()} / {item.publishedAt}</p>
-              <h2 className="mt-5 text-3xl font-black tracking-[-.04em]">{item.title}</h2>
-              <p className="my-6 text-sm leading-7 text-[#bcb3a6]">{item.summary}</p>
+              <h2 className={`mt-5 font-black tracking-[-.055em] ${item.slug === "asake-in-god-we-trust-documentary" ? "max-w-5xl text-[clamp(2.5rem,6vw,6rem)] leading-[1.02]" : "text-3xl"}`}>{item.title}</h2>
+              <p className="my-8 max-w-3xl text-base leading-8 text-[#bcb3a6]">{item.summary}</p>
               {item.youtubeId && isValidYouTubeId(item.youtubeId) && <YouTubePlayer videoId={item.youtubeId} title={item.title} />}
               {item.sourceUrl && item.sourceUrl.startsWith("https://") && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-xs font-bold tracking-[.12em] text-[#d6bc94] underline">{item.sourceLabel ?? "VIEW SOURCE"} ↗</a>}
             </article>)}
