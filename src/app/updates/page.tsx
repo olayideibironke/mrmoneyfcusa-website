@@ -14,7 +14,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
   const { category } = await searchParams;
   const selected = updateCategories.find(item => item === category) ?? "All";
   const filtered = updates.filter(item => selected === "All" || item.category === selected);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const lagosEventHasPassed = today > "2026-12-20";
 
   return (
