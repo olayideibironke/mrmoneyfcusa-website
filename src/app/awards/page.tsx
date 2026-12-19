@@ -10,7 +10,7 @@ export default function AwardsPage() {
   const nominations = awardEntries.filter(item=>item.result==="Nominated").length;
   const [status,setStatus] = useState("All results");
   const [year,setYear] = useState("All years");
-  const years = ["All years",...new Set(awardEntries.map(item=>String(item.year)))];
+  const years = ["All years",...new Set(awardEntries.map(item=>String(item.year)))].sort((a,b)=>a==="All years"?-1:b==="All years"?1:Number(b)-Number(a));
   const filtered = useMemo(()=>awardEntries.filter(item=>{
     const haystack = [item.ceremony,item.category,item.work,String(item.year)].join(" ").toLowerCase();
     return haystack.includes(search.toLowerCase().trim()) && (status==="All results"||item.result===status) && (year==="All years"||String(item.year)===year);
@@ -20,10 +20,11 @@ export default function AwardsPage() {
     <div className="mx-auto max-w-[1300px] px-6 pb-28 pt-20 md:px-12">
       <p className="text-xs font-bold tracking-[.24em] text-[#bda786]">THE CULTURAL ARCHIVE / RECOGNITION</p>
       <h1 className="mt-7 text-[clamp(3.2rem,9vw,8rem)] font-black leading-[.92] tracking-[-.08em]">THE <span className="text-[#bda786]">HONORS.</span></h1>
-      <p className="mt-8 max-w-3xl text-base leading-8 text-[#c2b9ac]">A sourced record of Asake&apos;s award wins and nominations. Each entry links to supporting information. Nominations are never presented as wins, and upcoming ceremonies are not treated as decided.</p>
+      <p className="mt-8 max-w-3xl text-base leading-8 text-[#c2b9ac]">A growing selection of sourced award wins and nominations, not a complete career total. Every entry links to supporting information. Nominations are never presented as wins, and future ceremony results remain undecided.</p>
+      <nav aria-label="Explore the Asake archive" className="mt-9 flex flex-wrap gap-4 text-xs font-bold tracking-[.12em]"><Link href="/updates?category=Awards" className="border-b border-[#bda786] py-3 text-[#d6bc94]">AWARDS NEWS ↗</Link><Link href="/show-history" className="border-b border-white/30 py-3 text-[#e5d2b4]">LIVE HISTORY ↗</Link><Link href="/upcoming-shows" className="border-b border-white/30 py-3 text-[#e5d2b4]">UPCOMING SHOWS ↗</Link></nav>
       <div className="mt-12 grid gap-4 sm:grid-cols-3" aria-label="Documented awards overview">
         <div className="border border-white/20 p-6"><p className="text-4xl font-black text-[#f4f0e7]">{awardEntries.length}</p><p className="mt-3 text-xs font-bold tracking-[.12em] text-[#bda786]">DOCUMENTED ENTRIES</p></div>
-        <div className="border border-white/20 p-6"><p className="text-4xl font-black text-[#f4f0e7]">{wins}</p><p className="mt-3 text-xs font-bold tracking-[.12em] text-[#bda786]">CONFIRMED WINS</p></div>
+        <div className="border border-white/20 p-6"><p className="text-4xl font-black text-[#f4f0e7]">{wins}</p><p className="mt-3 text-xs font-bold tracking-[.12em] text-[#bda786]">DOCUMENTED WINS</p></div>
         <div className="border border-white/20 p-6"><p className="text-4xl font-black text-[#f4f0e7]">{nominations}</p><p className="mt-3 text-xs font-bold tracking-[.12em] text-[#bda786]">NOMINATION ENTRIES</p></div>
       </div>
       <div className="mt-10 grid gap-4 border-y border-white/20 py-7 md:grid-cols-[2fr_1fr_1fr]">
