@@ -28,15 +28,6 @@ export const updates: FanUpdate[] = [
     sourceUrl: "https://www.youtube.com/watch?v=-vjrBqk-dNo",
   },
   {
-    slug: "asake-dj-maphorisa-studio-preview",
-    title: "ASAKE × DJ MAPHORISA. SOMETHING IS COOKING.",
-    category: "New Music",
-    publishedAt: "DEC 03, 2026",
-    summary: "Fan reports and studio clips suggest Asake and South African producer DJ Maphorisa have been working together, with Focalistic also mentioned. This is a preview, not a confirmed single release. No official title, release date or licensed music video has been verified.",
-    sourceLabel: "SEE THE REPORTED STUDIO PREVIEW",
-    sourceUrl: "https://www.teapawt.org/asakenews?cursor=DAAHCgABHZlYQfj__-oLAAIAAAATMjEyODQ3Mzk5ODgxNjEyOTQ4OAgAAwAAAAIAAA",
-  },
-  {
     slug: "asake-grammy-2027-two-nominations",
     title: "TWO 2027 GRAMMY NOMINATIONS. FOUR CAREER NOMINATIONS.",
     category: "Awards",
