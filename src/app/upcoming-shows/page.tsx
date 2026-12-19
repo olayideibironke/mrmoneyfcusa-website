@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: "Fan-curated upcoming Asake performances with source links and clearly identified event dates.",
 };
 
+export const dynamic = "force-dynamic";
+
 type UpcomingShow = {
   date: string;
   title: string;
