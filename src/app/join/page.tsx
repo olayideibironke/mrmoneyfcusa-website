@@ -19,7 +19,7 @@ export default function JoinPage() {
   const [suggestions,setSuggestions] = useState<string[]>([]);
   const [usernameTaken,setUsernameTaken] = useState(false);
 
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("mode") === "login") setMode("login"); }, []);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("mode") === "login") queueMicrotask(() => setMode("login")); }, []);
 
   const request = useRef(0);
   async function checkUsername(name:string) {
