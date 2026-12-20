@@ -66,6 +66,9 @@ export default function JoinPage() {
       } else {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        const { data: staff, error: roleError } = await client.rpc("is_community_moderator");
+        if (roleError) { await client.auth.signOut(); throw new Error("Unable to verify account type. Please try again."); }
+        if (staff === true) { await client.auth.signOut(); setMessage("This is a staff account. Please use Staff Sign In."); return; }
         window.location.assign("/community");
       }
     } catch (error) {
@@ -113,6 +116,7 @@ export default function JoinPage() {
       </form>
       {mode === "login" && <button type="button" disabled={busy} onClick={() => {setMode("reset");setMessage("");}} className="text-xs text-[#d6bc94] underline">Forgot your password?</button>}
       {mode === "reset" && <button type="button" disabled={busy} onClick={() => {setMode("login");setMessage("");}} className="text-xs text-[#d6bc94] underline">Return to sign in</button>}
+      <p className="mt-8 text-xs text-[#aaa094]">Staff account? <Link href="/staff/login" className="text-[#d6bc94] underline">Staff Sign In</Link></p>
       <p className="mt-14 text-xs leading-6 text-[#aaa094]">By joining you agree to respect our <Link href="/community-guidelines" className="underline">community guidelines</Link> and acknowledge our <Link href="/privacy" className="underline">privacy notice</Link>. MR. MONEY FC USA is independent and unofficial.</p>
     </div>
   </main>;
