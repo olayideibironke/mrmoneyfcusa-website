@@ -10,7 +10,7 @@ type Post = { id: number; room_id: string; body: string; created_at: string; aut
 type Profile = { user_id: string; username: string; country: string | null };
 
 export default function CommunityPage() {
-  const [phase, setPhase] = useState<"loading"|"guest"|"profile"|"ready"|"error">("loading");
+  const [phase, setPhase] = useState<"loading"|"guest"|"profile"|"ready"|"error"|"staff">("loading");
   const [userId, setUserId] = useState("");
   const [username, setUsername] = useState("");
   const [country, setCountry] = useState("");
@@ -50,6 +50,9 @@ export default function CommunityPage() {
     const client = getSupabaseBrowser();
     const { data: { user }, error } = await client.auth.getUser();
     if (error || !user || !user.email_confirmed_at) { setPhase("guest"); return; }
+    const {data:isStaff,error:staffError}=await client.rpc("is_community_moderator");
+    if(staffError){setMessage("Unable to verify your account type. Please try again.");setPhase("error");return;}
+    if(isStaff===true){setMessage("This account belongs to staff. Please use Staff Sign In.");setPhase("staff");return;}
     setUserId(user.id);
     const { data: profile, error: profileError } = await client.from("member_profiles")
       .select("user_id,username,country").eq("user_id",user.id).maybeSingle();
