@@ -28,8 +28,8 @@ export default function ModerationPage() {
     let mounted=true;
     async function init(){
       const client=getSupabaseBrowser();
-      const {data:user}=await client.auth.getUser();
-      if(!user.user){if(mounted)setPhase("denied");return;}
+      const {data:user,error:userError}=await client.auth.getUser();
+      if(userError || !user.user?.email_confirmed_at){if(mounted)setPhase("denied");return;}
       const {data,error}=await client.rpc("is_community_moderator");
       if(!mounted)return;
       if(error || data!==true){setPhase("denied");return;}
