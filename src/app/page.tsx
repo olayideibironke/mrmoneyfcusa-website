@@ -35,13 +35,13 @@ export default function Home() {
             <a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="#culture">THE CULTURE</a>
             <a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/community">MEMBERS</a><a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/updates">THE DISPATCH</a><a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/archive">THE ARCHIVE</a><a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/upcoming-shows">LIVE SHOWS</a><a className="text-[11px] tracking-[0.15em] text-[#c4bcb0] hover:text-white" href="/awards">AWARDS</a>
           </nav>
-          <a href="/join" className="hidden border border-[#bda786] px-7 py-4 text-[10px] font-bold tracking-[0.15em] text-[#e8d8bd] transition hover:bg-[#bda786] hover:text-[#10100f] xl:inline-block">JOIN FREE</a>
+          <div className="hidden items-center gap-3 xl:flex"><a href="/join" className="border border-[#bda786] px-6 py-4 text-[10px] font-bold tracking-[0.15em] text-[#e8d8bd] transition hover:bg-[#bda786] hover:text-[#10100f]">JOIN FREE</a><a href="/join?mode=login" className="border border-white/25 px-6 py-4 text-[10px] font-bold tracking-[0.15em] text-[#f4f0e7] transition hover:border-[#bda786] hover:text-[#d6bc94]">SIGN IN</a></div>
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} className="flex h-12 w-12 flex-col items-center justify-center gap-1.5 border border-white/20 xl:hidden">
             <span className="h-px w-5 bg-white" /><span className="h-px w-5 bg-white" />
           </button>
         </div>
         {menuOpen && <nav id="mobile-menu" aria-label="Mobile navigation" className="flex flex-col border-t border-white/10 bg-[#191714] px-6 xl:hidden">
-          {([["OUR STORY", "#origin"], ["THE CULTURE", "#culture"], ["MEMBERS", "/community"], ["THE DISPATCH", "/updates"], ["THE ARCHIVE", "/archive"], ["LIVE SHOWS", "/upcoming-shows"], ["AWARDS", "/awards"], ["JOIN FREE", "/join"]] as const).map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)} className="border-b border-white/10 py-5 text-xs tracking-[0.17em]">{label}</a>)}
+          {([["OUR STORY", "#origin"], ["THE CULTURE", "#culture"], ["MEMBERS", "/community"], ["THE DISPATCH", "/updates"], ["THE ARCHIVE", "/archive"], ["LIVE SHOWS", "/upcoming-shows"], ["AWARDS", "/awards"], ["JOIN FREE", "/join"], ["SIGN IN", "/join?mode=login"]] as const).map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)} className="border-b border-white/10 py-5 text-xs tracking-[0.17em]">{label}</a>)}
         </nav>}
       </header>
 
