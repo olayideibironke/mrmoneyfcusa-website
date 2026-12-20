@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import YouTubePlayer from "@/components/youtube-player";
+import { getAsakeHeadlines } from "@/lib/asake-news";
 import { isValidYouTubeId, updates, updateCategories } from "@/lib/updates";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function UpdatesPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const { category } = await searchParams;
+  const headlines = await getAsakeHeadlines();
   const selected = updateCategories.find(item => item === category) ?? "All";
   const filtered = updates.filter(item => selected === "All" || item.category === selected);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -33,6 +35,19 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
       <section className="mx-auto max-w-[1440px] px-6 pb-32 md:px-12" aria-label="Latest updates">
         <Link href="/archive" className="mb-8 inline-flex min-h-14 items-center border border-[#bda786] px-7 text-xs font-bold tracking-[.13em] text-[#e5d2b4] transition hover:bg-[#bda786] hover:text-[#10100f]">EXPLORE ARENAS, LIVE SHOWS & ALBUMS ↗</Link>
         <div className="mb-8 flex flex-wrap gap-4"><Link href="/upcoming-shows" className="inline-flex min-h-12 items-center border border-[#bda786] px-6 text-xs font-bold tracking-[.12em] text-[#e5d2b4] hover:bg-[#bda786] hover:text-[#10100f]">UPCOMING SHOWS ↗</Link><Link href="/awards" className="inline-flex min-h-12 items-center border border-[#bda786] px-6 text-xs font-bold tracking-[.12em] text-[#e5d2b4] hover:bg-[#bda786] hover:text-[#10100f]">EXPLORE THE AWARDS ARCHIVE ↗</Link><Link href="/show-history" className="inline-flex min-h-12 items-center border border-white/25 px-6 text-xs font-bold tracking-[.12em] text-[#e5d2b4] hover:border-[#bda786]">EXPLORE TOUR HISTORY ↗</Link></div>
+        <section aria-labelledby="asake-live-headlines" className="mb-12 border-y border-[#bda786]/35 py-9">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div><p className="text-[10px] font-bold tracking-[.2em] text-[#bda786]">PUBLIC NEWS FEED / AUTOMATICALLY REFRESHED</p><h2 id="asake-live-headlines" className="mt-3 text-3xl font-black tracking-[-.055em]">LATEST ASAKE HEADLINES.</h2></div>
+            <p className="text-xs text-[#c2b9ac]">Checks for updates hourly. External reporting, not official announcements.</p>
+          </div>
+          {headlines.length ? <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {headlines.map(story => <article key={story.url} className="border border-white/15 p-5">
+              <p className="text-[10px] uppercase tracking-[.13em] text-[#bda786]">{story.source} · {new Date(story.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</p>
+              <h3 className="mt-4 text-lg font-bold leading-7"><a href={story.url} target="_blank" rel="noopener noreferrer" className="hover:text-[#d6bc94]">{story.title} ↗</a></h3>
+            </article>)}
+          </div> : <p className="text-sm leading-7 text-[#c2b9ac]">No recent headlines are available from the public feed right now. Explore our curated dispatches below.</p>}
+          <p className="mt-6 text-xs leading-6 text-[#aaa094]">Headlines are supplied by third-party publishers via Google News. Follow each link to the original coverage. MR. MONEY FC USA does not independently verify every headline.</p>
+        </section>
         <nav aria-label="Filter updates" className="flex flex-wrap gap-3 border-y border-white/20 py-7">
           {updateCategories.map(item => <Link key={item} href={item === "All" ? "/updates" : `/updates?category=${encodeURIComponent(item)}`} aria-current={item === selected ? "page" : undefined} className={`border px-5 py-3 text-[11px] font-bold tracking-[.12em] transition ${item === selected ? "border-[#bda786] bg-[#bda786] text-[#10100f]" : "border-white/20 text-[#c6bdae] hover:border-[#bda786]"}`}>{item.toUpperCase()}</Link>)}
         </nav>
