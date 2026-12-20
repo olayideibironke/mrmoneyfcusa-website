@@ -28,10 +28,8 @@ AS $$
     WHERE s.user_id=(SELECT auth.uid())
       AND u.email_confirmed_at IS NOT NULL
       AND u.is_anonymous IS NOT TRUE
-      AND EXISTS (
-        SELECT 1 FROM public.member_profiles m
-        WHERE m.user_id=s.user_id AND m.suspended_at IS NULL
-      )
+      -- Staff authorization is independent of membership profiles.
+      -- Disable staff by removing their private.community_staff grant.
   );
 $$;
 
