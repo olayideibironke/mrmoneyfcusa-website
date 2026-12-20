@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useRef, type FormEvent } from "react";
+import { useEffect, useState, useRef, type FormEvent } from "react";
 import { CountryPicker } from "@/components/country-picker";
 import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
@@ -18,6 +18,8 @@ export default function JoinPage() {
   const [confirmationEmail,setConfirmationEmail] = useState<string | null>(null);
   const [suggestions,setSuggestions] = useState<string[]>([]);
   const [usernameTaken,setUsernameTaken] = useState(false);
+
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("mode") === "login") queueMicrotask(() => setMode("login")); }, []);
 
   const request = useRef(0);
   async function checkUsername(name:string) {
@@ -64,7 +66,7 @@ export default function JoinPage() {
       } else {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.push("/community");
+        window.location.assign("/community");
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to complete your request.");
