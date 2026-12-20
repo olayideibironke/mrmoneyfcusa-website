@@ -9,6 +9,8 @@ export type AsakeHeadline = {
   publishedAt: string;
 };
 
+export type AsakeNewsFeed = { headlines: AsakeHeadline[]; checkedAt: string; available: boolean };
+
 const RSS_URL = "https://news.google.com/rss/search?q=Asake%20singer&hl=en-US&gl=US&ceid=US%3Aen";
 
 function decodeEntities(value: string): string {
@@ -27,16 +29,17 @@ function field(item: string, name: string): string {
   return match ? decodeEntities(match[1]).replace(/<[^>]*>/g, "").trim() : "";
 }
 
-export async function getAsakeHeadlines(): Promise<AsakeHeadline[]> {
+export async function getAsakeNewsFeed(): Promise<AsakeNewsFeed> {
+  const checkedAt = new Date().toISOString();
   try {
     const response = await fetch(RSS_URL, {
       next: { revalidate: 3600 },
       headers: { Accept: "application/rss+xml, application/xml;q=0.9" },
       signal: AbortSignal.timeout(6000),
     });
-    if (!response.ok) return [];
+    if (!response.ok) return { headlines: [], checkedAt, available: false };
     const xml = await response.text();
-    if (xml.length > 500_000 || !xml.includes("<rss")) return [];
+    if (xml.length > 500_000 || !xml.includes("<rss")) return { headlines: [], checkedAt, available: false };
     const results: AsakeHeadline[] = [];
     const seen = new Set<string>();
     for (const match of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
@@ -58,9 +61,9 @@ export async function getAsakeHeadlines(): Promise<AsakeHeadline[]> {
       results.push({ title, url, source, publishedAt: new Date(timestamp).toISOString() });
       if (results.length === 6) break;
     }
-    return results;
+    return { headlines: results, checkedAt, available: true };
   } catch {
     // News availability must never interrupt the existing editorial page.
-    return [];
+    return { headlines: [], checkedAt, available: false };
   }
 }
