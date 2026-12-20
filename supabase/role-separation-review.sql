@@ -3,6 +3,29 @@
 -- Existing founder account retains its identity and historical content.
 BEGIN;
 
+-- Fail before changing permissions if account identities have drifted.
+DO $preflight$
+BEGIN
+ IF NOT EXISTS (
+  SELECT 1 FROM private.community_staff s
+  JOIN public.member_profiles p ON p.user_id=s.user_id
+  JOIN auth.users u ON u.id=s.user_id
+  WHERE s.user_id='c433418e-b715-4e66-ad02-83e217ce3c31'::uuid
+    AND s.role='founder' AND lower(p.username)='mrpresident'
+    AND u.email_confirmed_at IS NOT NULL
+ ) THEN RAISE EXCEPTION 'MrPresident identity or founder role changed'; END IF;
+ IF NOT EXISTS (
+  SELECT 1 FROM public.member_profiles p
+  WHERE p.user_id='4983448d-bb40-4403-853d-0e19d34b963f'::uuid
+    AND lower(p.username)='giran4life' AND p.suspended_at IS NULL
+ ) THEN RAISE EXCEPTION 'Giran4life identity or status changed'; END IF;
+ IF EXISTS (
+  SELECT 1 FROM private.community_staff
+  WHERE user_id='4983448d-bb40-4403-853d-0e19d34b963f'::uuid
+ ) THEN RAISE EXCEPTION 'Giran4life unexpectedly has staff privileges'; END IF;
+END
+$preflight$;
+
 CREATE OR REPLACE FUNCTION private.is_active_verified_member()
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $$
