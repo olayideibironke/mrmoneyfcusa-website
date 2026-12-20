@@ -1,0 +1,67 @@
+-- REVIEW-ONLY MIGRATION: DO NOT APPLY BEFORE EXPLICIT RELEASE AUTHORIZATION.
+-- Separate community member privileges from staff privileges without deleting profiles.
+-- Existing founder account retains its identity and historical content.
+BEGIN;
+
+CREATE OR REPLACE FUNCTION private.is_active_verified_member()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.member_profiles m
+    JOIN auth.users u ON u.id=m.user_id
+    WHERE m.user_id=(SELECT auth.uid())
+      AND m.suspended_at IS NULL
+      AND u.email_confirmed_at IS NOT NULL
+      AND u.is_anonymous IS NOT TRUE
+      AND NOT EXISTS (
+        SELECT 1 FROM private.community_staff s WHERE s.user_id=m.user_id
+      )
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION private.is_community_staff()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM private.community_staff s
+    JOIN auth.users u ON u.id=s.user_id
+    WHERE s.user_id=(SELECT auth.uid())
+      AND u.email_confirmed_at IS NOT NULL
+      AND u.is_anonymous IS NOT TRUE
+      AND EXISTS (
+        SELECT 1 FROM public.member_profiles m
+        WHERE m.user_id=s.user_id AND m.suspended_at IS NULL
+      )
+  );
+$$;
+
+-- Preserve @MrPresident's existing auth user, profile, and posts.
+-- Promote only after confirming this exact account mapping during release.
+UPDATE private.community_staff
+SET role='super_admin'
+WHERE user_id='c433418e-b715-4e66-ad02-83e217ce3c31'::uuid
+  AND role='founder'
+  AND EXISTS (
+    SELECT 1 FROM public.member_profiles
+    WHERE user_id='c433418e-b715-4e66-ad02-83e217ce3c31'::uuid
+      AND lower(username)='mrpresident'
+  );
+
+-- @Giran4life must not have a staff role.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM private.community_staff
+    WHERE user_id='4983448d-bb40-4403-853d-0e19d34b963f'::uuid
+  ) THEN
+    RAISE EXCEPTION 'Giran4life unexpectedly has staff privileges; aborting';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM private.community_staff
+    WHERE user_id='c433418e-b715-4e66-ad02-83e217ce3c31'::uuid AND role='super_admin'
+  ) THEN
+    RAISE EXCEPTION 'MrPresident super-admin promotion not verified; aborting';
+  END IF;
+END $$;
+
+COMMIT;
