@@ -35,6 +35,17 @@ AS $$
   );
 $$;
 
+-- Stop staff accounts from creating or reclaiming a member profile.
+-- Historical profiles are retained for attribution and suspension tracking.
+DROP POLICY IF EXISTS "Verified users create own profile" ON public.member_profiles;
+CREATE POLICY "Verified users create own profile"
+ON public.member_profiles FOR INSERT TO authenticated
+WITH CHECK (
+  user_id=(SELECT auth.uid())
+  AND (SELECT private.is_verified_user())
+  AND NOT (SELECT private.is_community_staff())
+);
+
 -- Preserve @MrPresident's existing auth user, profile, and posts.
 -- Promote only after confirming this exact account mapping during release.
 UPDATE private.community_staff
