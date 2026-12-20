@@ -16,12 +16,21 @@ export default function ModerationPage() {
 
   async function refresh() {
     const client=getSupabaseBrowser();
-    const [r,p]=await Promise.all([
-      client.from("forum_reports").select("id,post_id,reason,created_at").order("created_at",{ascending:false}).limit(100),
-      client.from("forum_posts").select("id,body,room_id,removed_at,created_at").order("created_at",{ascending:false}).limit(200),
-    ]);
-    if(r.error || p.error){setMessage("Unable to load moderation data.");return;}
-    setReports(r.data ?? []);setPosts(p.data ?? []);
+    const r=await client.from("forum_reports")
+      .select("id,post_id,reason,created_at")
+      .order("created_at",{ascending:false}).limit(100);
+    if(r.error){setMessage("Unable to load moderation reports.");return;}
+    const nextReports = r.data ?? [];
+    const postIds = [...new Set(nextReports.map(report => report.post_id))];
+    const p = postIds.length
+      ? await client.from("forum_posts")
+          .select("id,body,room_id,removed_at,created_at")
+          .in("id",postIds)
+      : {data:[] as Post[],error:null};
+    if(p.error){setMessage("Unable to load reported messages.");return;}
+    setReports(nextReports);
+    setPosts(p.data ?? []);
+    setMessage("");
   }
 
   useEffect(()=>{
@@ -81,7 +90,7 @@ export default function ModerationPage() {
                 <p className="mt-4 whitespace-pre-wrap break-words border-l-2 border-[#bda786] pl-5 text-sm leading-7 text-[#bcb3a6]">{post.body}</p>
                 <p className="mt-3 text-xs text-[#9d9387]">Room: {post.room_id} · {post.removed_at ? "Removed" : "Visible"}</p>
                 {!post.removed_at && <button type="button" disabled={busy!==null} onClick={()=>void removePost(post.id)} className="mt-5 border border-[#bda786] px-5 py-3 text-xs font-bold tracking-[.1em] text-[#e5d2b4] transition hover:bg-[#bda786] hover:text-[#10100f] disabled:cursor-wait disabled:opacity-40">{busy===post.id?"REMOVING...":"REMOVE POST"}</button>}
-              </> : <p className="mt-4 text-xs text-[#bcb3a6]">Post not in the recent moderation window.</p>}
+              </> : <p className="mt-4 text-xs text-[#bcb3a6]">Reported post unavailable. Check permissions or refresh.</p>}
             </article>;
           })}
         </div>
