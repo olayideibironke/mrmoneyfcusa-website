@@ -44,6 +44,13 @@ WITH CHECK (
   AND NOT (SELECT private.is_community_staff())
 );
 
+-- Extend the existing role constraint to support a distinct Super Admin role.
+ALTER TABLE private.community_staff
+  DROP CONSTRAINT community_staff_role_check;
+ALTER TABLE private.community_staff
+  ADD CONSTRAINT community_staff_role_check
+  CHECK (role IN ('founder', 'moderator', 'super_admin'));
+
 -- Preserve @MrPresident's existing auth user, profile, and posts.
 -- Promote only after confirming this exact account mapping during release.
 UPDATE private.community_staff
