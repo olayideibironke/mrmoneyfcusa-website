@@ -18,6 +18,7 @@ export default function ModerationPage() {
   const [memberReason,setMemberReason] = useState("");
   const [memberActionMessage,setMemberActionMessage] = useState("");
   const [posts,setPosts] = useState<Post[]>([]);
+  const [reportedPosts,setReportedPosts] = useState<Post[]>([]);
   const [busy,setBusy] = useState<number|null>(null);
   const [tab,setTab] = useState<"overview"|"posts"|"reports"|"members">("overview");
   const [postSearch,setPostSearch] = useState("");
