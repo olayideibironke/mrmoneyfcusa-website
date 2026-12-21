@@ -12,6 +12,7 @@ export default function ModerationPage() {
   const [reports,setReports] = useState<Report[]>([]);
   const [posts,setPosts] = useState<Post[]>([]);
   const [busy,setBusy] = useState<number|null>(null);
+  const [tab,setTab] = useState<"overview"|"posts"|"reports">("overview");
   const [message,setMessage] = useState("");
 
   async function refresh() {
@@ -20,7 +21,8 @@ export default function ModerationPage() {
       client.from("forum_reports").select("id,post_id,reason,created_at").order("created_at",{ascending:false}).limit(100),
       client.from("forum_posts").select("id,body,room_id,removed_at,created_at").order("created_at",{ascending:false}).limit(200),
     ]);
-    if(r.error || p.error){setMessage("Unable to load moderation data.");return;}
+    if(r.error || p.error){setMessage("Unable to load moderation data. Please refresh.");return;}
+    setMessage("");
     setReports(r.data ?? []);setPosts(p.data ?? []);
   }
 
@@ -66,31 +68,28 @@ export default function ModerationPage() {
         <button type="button" onClick={()=>void signOut()} className="text-xs font-bold tracking-[.12em] text-[#bda786]">STAFF SIGN OUT</button>
       </div>
       <p className="mt-16 text-xs font-bold tracking-[.2em] text-[#bda786]">STAFF / PRIVATE OPERATIONS</p>
-      <h1 className="mt-5 text-[clamp(2.5rem,7vw,5.5rem)] font-black tracking-[-.07em]">MODERATION.</h1>
+      <h1 className="mt-5 text-[clamp(2.5rem,7vw,5.5rem)] font-black tracking-[-.07em]">STAFF OPERATIONS.</h1>
       {phase==="loading" && <p className="mt-12 text-[#bcb3a6]" role="status">Checking staff access...</p>}
       {phase==="denied" && <p className="mt-12 text-[#bcb3a6]">Staff access is restricted. <a href="/staff/login" className="text-[#d6bc94] underline">Staff Sign In</a></p>}
       {phase==="ready" && <>
-        <p className="mt-5 max-w-2xl text-sm leading-7 text-[#bcb3a6]">Review member reports and remove posts that violate community guidelines. Actions are enforced by database permissions.</p>
-        <div className="mt-9 flex items-center justify-between border-y border-white/20 py-5">
-          <p className="text-xs font-bold tracking-[.12em] text-[#bda786]">RECENT REPORTS · {reports.length}</p>
-          <button type="button" disabled={busy!==null} onClick={()=>void refresh()} className="text-xs font-bold text-[#d6bc94] underline disabled:opacity-40">REFRESH</button>
+        <p className="mt-5 max-w-2xl text-sm leading-7 text-[#bcb3a6]">Oversee community discussions, review reports, and moderate posts. Every action is protected by database permissions.</p>
+        <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Community activity overview">
+          {([["FORUM POSTS",posts.length],["ACTIVE POSTS",posts.filter(p=>!p.removed_at).length],["REPORTS",reports.length]] as const).map(([label,value])=><div key={label} className="border border-white/15 bg-white/[.03] p-5"><p className="text-[10px] font-bold tracking-[.15em] text-[#bda786]">{label}</p><p className="mt-3 text-4xl font-black tabular-nums">{value}</p></div>)}
+        </div>
+        <p className="mt-3 text-xs text-[#9d9387]">Recent activity window: up to 200 posts and 100 reports. Counts are not lifetime totals.</p>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-5">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Staff dashboard sections">
+            {(["overview","posts","reports"] as const).map(value=><button key={value} type="button" onClick={()=>setTab(value)} aria-pressed={tab===value} className={`border px-5 py-3 text-xs font-bold uppercase tracking-[.1em] transition ${tab===value?"border-[#bda786] bg-[#bda786] text-[#10100f]":"border-white/20 text-[#d6bc94] hover:border-[#bda786]"}`}>{value==="posts"?"All posts":value==="reports"?"Reports":"Overview"}</button>)}
+          </div>
+          <button type="button" disabled={busy!==null} onClick={()=>void refresh()} className="text-xs font-bold text-[#d6bc94] underline disabled:opacity-40">REFRESH DATA</button>
         </div>
         {message && <p role="status" className="mt-5 text-sm text-[#d6bc94]">{message}</p>}
-        {reports.length===0 && <p className="py-14 text-sm text-[#bcb3a6]">No reports submitted yet.</p>}
-        <div className="divide-y divide-white/15">
-          {reports.map(report=>{
-            const post=posts.find(p=>p.id===report.post_id);
-            return <article key={report.id} className="py-8">
-              <p className="text-xs tracking-[.12em] text-[#bda786]">REPORT #{report.id} · POST #{report.post_id}</p>
-              <p className="mt-3 text-sm text-[#e0d5c7]">Reason: {report.reason}</p>
-              {post ? <>
-                <p className="mt-4 whitespace-pre-wrap break-words border-l-2 border-[#bda786] pl-5 text-sm leading-7 text-[#bcb3a6]">{post.body}</p>
-                <p className="mt-3 text-xs text-[#9d9387]">Room: {post.room_id} · {post.removed_at ? "Removed" : "Visible"}</p>
-                {!post.removed_at && <button type="button" disabled={busy!==null} onClick={()=>void removePost(post.id)} className="mt-5 border border-[#bda786] px-5 py-3 text-xs font-bold tracking-[.1em] text-[#e5d2b4] transition hover:bg-[#bda786] hover:text-[#10100f] disabled:cursor-wait disabled:opacity-40">{busy===post.id?"REMOVING...":"REMOVE POST"}</button>}
-              </> : <p className="mt-4 text-xs text-[#bcb3a6]">Post not in the recent moderation window.</p>}
-            </article>;
-          })}
-        </div>
+        {tab==="overview" && <div className="grid gap-5 py-10 md:grid-cols-2">
+          <div className="border border-white/15 p-7"><p className="text-xs font-bold tracking-[.15em] text-[#bda786]">POST MODERATION</p><h2 className="mt-5 text-2xl font-black">Review discussions.</h2><p className="mt-3 text-sm leading-7 text-[#bcb3a6]">See all recent posts, including those without reports. Remove posts that violate community guidelines.</p><button type="button" onClick={()=>setTab("posts")} className="mt-7 border border-[#bda786] px-5 py-3 text-xs font-bold text-[#e5d2b4]">OPEN ALL POSTS</button></div>
+          <div className="border border-white/15 p-7"><p className="text-xs font-bold tracking-[.15em] text-[#bda786]">MEMBER REPORTS</p><h2 className="mt-5 text-2xl font-black">{reports.length===0?"No reports pending.":"Review submitted reports."}</h2><p className="mt-3 text-sm leading-7 text-[#bcb3a6]">Investigate flagged discussions and take action when appropriate.</p><button type="button" onClick={()=>setTab("reports")} className="mt-7 border border-[#bda786] px-5 py-3 text-xs font-bold text-[#e5d2b4]">OPEN REPORTS</button></div>
+        </div>}
+        {tab==="posts" && <section aria-label="Recent community posts" className="py-8"><h2 className="text-xl font-black">ALL RECENT POSTS</h2>{posts.length===0&&<p className="mt-8 text-sm text-[#bcb3a6]">No posts yet.</p>}<div className="mt-5 divide-y divide-white/15">{posts.map(post=><article key={post.id} className="py-7"><p className="text-xs tracking-[.12em] text-[#bda786]">POST #{post.id} · {post.room_id} · {post.removed_at?"REMOVED":"VISIBLE"}</p><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-[#e0d5c7]">{post.body}</p><p className="mt-3 text-xs text-[#9d9387]">{new Date(post.created_at).toLocaleString()}</p>{!post.removed_at&&<button type="button" disabled={busy!==null} onClick={()=>void removePost(post.id)} className="mt-5 border border-[#bda786] px-5 py-3 text-xs font-bold tracking-[.1em] text-[#e5d2b4] disabled:opacity-40">{busy===post.id?"REMOVING...":"REMOVE POST"}</button>}</article>)}</div></section>}
+        {tab==="reports" && <section aria-label="Member reports" className="py-8"><h2 className="text-xl font-black">RECENT REPORTS · {reports.length}</h2>{reports.length===0&&<p className="mt-8 text-sm text-[#bcb3a6]">No reports submitted yet.</p>}<div className="mt-5 divide-y divide-white/15">{reports.map(report=>{const post=posts.find(p=>p.id===report.post_id);return <article key={report.id} className="py-8"><p className="text-xs tracking-[.12em] text-[#bda786]">REPORT #{report.id} · POST #{report.post_id}</p><p className="mt-3 text-sm text-[#e0d5c7]">Reason: {report.reason}</p>{post?<><p className="mt-4 whitespace-pre-wrap break-words border-l-2 border-[#bda786] pl-5 text-sm leading-7 text-[#bcb3a6]">{post.body}</p><p className="mt-3 text-xs text-[#9d9387]">Room: {post.room_id} · {post.removed_at?"Removed":"Visible"}</p>{!post.removed_at&&<button type="button" disabled={busy!==null} onClick={()=>void removePost(post.id)} className="mt-5 border border-[#bda786] px-5 py-3 text-xs font-bold tracking-[.1em] text-[#e5d2b4] disabled:opacity-40">{busy===post.id?"REMOVING...":"REMOVE POST"}</button>}</>:<p className="mt-4 text-xs text-[#bcb3a6]">Post not in the recent moderation window.</p>}</article>})}</div></section>}
       </>}
     </div>
   </main>;
