@@ -28,8 +28,8 @@ export default function ModerationPage() {
     let mounted=true;
     async function init(){
       const client=getSupabaseBrowser();
-      const {data:user}=await client.auth.getUser();
-      if(!user.user){if(mounted)setPhase("denied");return;}
+      const {data:user,error:userError}=await client.auth.getUser();
+      if(userError || !user.user?.email_confirmed_at){if(mounted)setPhase("denied");return;}
       const {data,error}=await client.rpc("is_community_moderator");
       if(!mounted)return;
       if(error || data!==true){setPhase("denied");return;}
@@ -37,11 +37,17 @@ export default function ModerationPage() {
       await refresh();
     }
     const { data: { subscription } } = getSupabaseBrowser().auth.onAuthStateChange(event => {
-      if (event === "SIGNED_OUT") window.location.replace("/join");
+      if (event === "SIGNED_OUT") window.location.replace("/sign-in");
     });
     void init();
     return ()=>{mounted=false;subscription.unsubscribe();};
   },[]);
+
+  async function signOut(){
+    const {error}=await getSupabaseBrowser().auth.signOut();
+    if(error){setMessage("Unable to sign out. Please try again.");return;}
+    window.location.assign("/sign-in");
+  }
 
   async function removePost(id:number){
     if(busy!==null)return;
@@ -57,12 +63,12 @@ export default function ModerationPage() {
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-5 border-b border-white/20 pb-8">
         <Link href="/" className="text-xl font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
-        <Link href="/community" className="text-xs font-bold tracking-[.12em] text-[#bda786]">BACK TO THE FAMILY</Link>
+        <button type="button" onClick={()=>void signOut()} className="text-xs font-bold tracking-[.12em] text-[#bda786]">STAFF SIGN OUT</button>
       </div>
-      <p className="mt-16 text-xs font-bold tracking-[.2em] text-[#bda786]">FOUNDER / PRIVATE OPERATIONS</p>
+      <p className="mt-16 text-xs font-bold tracking-[.2em] text-[#bda786]">STAFF / PRIVATE OPERATIONS</p>
       <h1 className="mt-5 text-[clamp(2.5rem,7vw,5.5rem)] font-black tracking-[-.07em]">MODERATION.</h1>
       {phase==="loading" && <p className="mt-12 text-[#bcb3a6]" role="status">Checking staff access...</p>}
-      {phase==="denied" && <p className="mt-12 text-[#bcb3a6]">This page is restricted to authorized community staff.</p>}
+      {phase==="denied" && <p className="mt-12 text-[#bcb3a6]">Staff access is restricted. <a href="/staff/login" className="text-[#d6bc94] underline">Staff Sign In</a></p>}
       {phase==="ready" && <>
         <p className="mt-5 max-w-2xl text-sm leading-7 text-[#bcb3a6]">Review member reports and remove posts that violate community guidelines. Actions are enforced by database permissions.</p>
         <div className="mt-9 flex items-center justify-between border-y border-white/20 py-5">
