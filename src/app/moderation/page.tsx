@@ -5,19 +5,31 @@ import { useEffect, useState } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
 type Report = { id: number; post_id: number; reason: string; created_at: string };
+type DirectoryMember = { user_id:string; username:string; country:string; joined_at:string; suspended_at:string|null };
 type Post = { id: number; body: string; room_id: string; removed_at: string | null; created_at: string };
 
 export default function ModerationPage() {
   const [phase,setPhase] = useState<"loading"|"denied"|"ready">("loading");
   const [reports,setReports] = useState<Report[]>([]);
+  const [directory,setDirectory] = useState<DirectoryMember[]>([]);
+  const [directoryStatus,setDirectoryStatus] = useState<"idle"|"loading"|"ready"|"unavailable">("idle");
+  const [memberSearch,setMemberSearch] = useState("");
   const [posts,setPosts] = useState<Post[]>([]);
   const [busy,setBusy] = useState<number|null>(null);
-  const [tab,setTab] = useState<"overview"|"posts"|"reports">("overview");
+  const [tab,setTab] = useState<"overview"|"posts"|"reports"|"members">("overview");
   const [postSearch,setPostSearch] = useState("");
   const [postFilter,setPostFilter] = useState<"all"|"visible"|"removed">("all");
   const [message,setMessage] = useState("");
 
   const filteredPosts=posts.filter(post=>(postFilter==="all"||(postFilter==="visible"?!post.removed_at:!!post.removed_at)) && (post.body.toLowerCase().includes(postSearch.trim().toLowerCase())||post.room_id.toLowerCase().includes(postSearch.trim().toLowerCase())||String(post.id)===postSearch.trim()));
+
+  async function loadDirectory() {
+    setDirectoryStatus("loading");
+    const {data,error}=await getSupabaseBrowser().rpc("super_admin_member_directory");
+    if(error){setDirectoryStatus("unavailable");return;}
+    setDirectory((data??[]) as DirectoryMember[]);
+    setDirectoryStatus("ready");
+  }
 
   async function refresh() {
     const client=getSupabaseBrowser();
@@ -83,7 +95,7 @@ export default function ModerationPage() {
         <p className="mt-3 text-xs text-[#9d9387]">Recent activity window: up to 200 posts and 100 reports. Counts are not lifetime totals.</p>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-5">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Staff dashboard sections">
-            {(["overview","posts","reports"] as const).map(value=><button key={value} type="button" onClick={()=>setTab(value)} aria-pressed={tab===value} className={`border px-5 py-3 text-xs font-bold uppercase tracking-[.1em] transition ${tab===value?"border-[#bda786] bg-[#bda786] text-[#10100f]":"border-white/20 text-[#d6bc94] hover:border-[#bda786]"}`}>{value==="posts"?"All posts":value==="reports"?"Reports":"Overview"}</button>)}
+            {(["overview","posts","reports","members"] as const).map(value=><button key={value} type="button" onClick={()=>{setTab(value);if(value==="members"&&directoryStatus==="idle")void loadDirectory();}} aria-pressed={tab===value} className={`border px-5 py-3 text-xs font-bold uppercase tracking-[.1em] transition ${tab===value?"border-[#bda786] bg-[#bda786] text-[#10100f]":"border-white/20 text-[#d6bc94] hover:border-[#bda786]"}`}>{value==="posts"?"All posts":value==="reports"?"Reports":value==="members"?"Members":"Overview"}</button>)}
           </div>
           <button type="button" disabled={busy!==null} onClick={()=>void refresh()} className="text-xs font-bold text-[#d6bc94] underline disabled:opacity-40">REFRESH DATA</button>
         </div>
@@ -92,6 +104,17 @@ export default function ModerationPage() {
           <div className="border border-white/15 p-7"><p className="text-xs font-bold tracking-[.15em] text-[#bda786]">POST MODERATION</p><h2 className="mt-5 text-2xl font-black">Review discussions.</h2><p className="mt-3 text-sm leading-7 text-[#bcb3a6]">See all recent posts, including those without reports. Remove posts that violate community guidelines.</p><button type="button" onClick={()=>setTab("posts")} className="mt-7 border border-[#bda786] px-5 py-3 text-xs font-bold text-[#e5d2b4]">OPEN ALL POSTS</button></div>
           <div className="border border-white/15 p-7"><p className="text-xs font-bold tracking-[.15em] text-[#bda786]">MEMBER REPORTS</p><h2 className="mt-5 text-2xl font-black">{reports.length===0?"No reports pending.":"Review submitted reports."}</h2><p className="mt-3 text-sm leading-7 text-[#bcb3a6]">Investigate flagged discussions and take action when appropriate.</p><button type="button" onClick={()=>setTab("reports")} className="mt-7 border border-[#bda786] px-5 py-3 text-xs font-bold text-[#e5d2b4]">OPEN REPORTS</button></div>
         </div>}
+        {tab==="members" && <section aria-label="Member directory" className="py-8">
+          <h2 className="text-xl font-black">MEMBER DIRECTORY</h2>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#bcb3a6]">Super Admin-only read access. Member suspension and role changes are not available from this view.</p>
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+            <label className="w-full max-w-md text-xs font-bold tracking-[.1em] text-[#bda786]">FIND MEMBER<input type="search" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} placeholder="Username or country" className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-3 text-base font-normal tracking-normal text-[#f4f0e7] placeholder:text-[#a89d8e]"/></label>
+            <button type="button" disabled={directoryStatus==="loading"} onClick={()=>void loadDirectory()} className="border border-[#bda786] px-5 py-3 text-xs font-bold text-[#e5d2b4] disabled:opacity-40">REFRESH MEMBERS</button>
+          </div>
+          {directoryStatus==="loading"&&<p role="status" className="mt-8 text-sm text-[#bcb3a6]">Loading authorized member directory...</p>}
+          {directoryStatus==="unavailable"&&<p role="alert" className="mt-8 text-sm text-[#e3c99f]">Member directory is not available yet. Its database permission must be activated before this feature can be used.</p>}
+          {directoryStatus==="ready"&&<><p className="mt-6 text-xs text-[#9d9387]">Directory limited to 500 newest profiles.</p><div className="mt-4 divide-y divide-white/15">{directory.filter(m=>(m.username+" "+m.country).toLowerCase().includes(memberSearch.trim().toLowerCase())).map(m=><article key={m.user_id} className="flex flex-wrap items-center justify-between gap-3 py-5"><div><p className="text-base font-bold text-[#f4f0e7]">@{m.username}</p><p className="mt-2 text-xs text-[#bcb3a6]">{m.country} · Joined {new Date(m.joined_at).toLocaleDateString()}</p></div><span className="text-xs font-bold tracking-[.12em] text-[#bda786]">{m.suspended_at?"SUSPENDED":"ACTIVE"}</span></article>)}</div>{directory.length===0&&<p className="mt-6 text-sm text-[#bcb3a6]">No members found.</p>}</>}
+        </section>}
         {tab==="posts" && <section aria-label="Recent community posts" className="py-8"><h2 className="text-xl font-black">ALL RECENT POSTS</h2><div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]"><label className="text-xs font-bold tracking-[.1em] text-[#bda786]">SEARCH POSTS<input type="search" value={postSearch} onChange={e=>setPostSearch(e.target.value)} placeholder="Search text, room or post ID" className="mt-2 w-full border border-white/20 bg-white/5 px-4 py-3 text-base font-normal tracking-normal text-[#f4f0e7] placeholder:text-[#a89d8e]"/></label><label className="text-xs font-bold tracking-[.1em] text-[#bda786]">STATUS<select value={postFilter} onChange={e=>setPostFilter(e.target.value as "all"|"visible"|"removed")} className="mt-2 block w-full border border-white/20 bg-[#191714] px-4 py-3 text-base font-normal tracking-normal text-[#f4f0e7]"><option value="all">All</option><option value="visible">Visible</option><option value="removed">Removed</option></select></label></div>{posts.length===0&&<p className="mt-8 text-sm text-[#bcb3a6]">No posts yet.</p>}{posts.length>0&&filteredPosts.length===0&&<p className="mt-8 text-sm text-[#bcb3a6]">No posts match the selected filters.</p>}<p className="mt-5 text-xs text-[#9d9387]">Showing {filteredPosts.length} of {posts.length} recent posts.</p><div className="mt-5 divide-y divide-white/15">{filteredPosts.map(post=><article key={post.id} className="py-7"><p className="text-xs tracking-[.12em] text-[#bda786]">POST #{post.id} · {post.room_id} · {post.removed_at?"REMOVED":"VISIBLE"}</p><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-[#e0d5c7]">{post.body}</p><p className="mt-3 text-xs text-[#9d9387]">{new Date(post.created_at).toLocaleString()}</p>{!post.removed_at&&<button type="button" disabled={busy!==null} onClick={()=>void removePost(post.id)} className="mt-5 border border-[#bda786] px-5 py-3 text-xs font-bold tracking-[.1em] text-[#e5d2b4] disabled:opacity-40">{busy===post.id?"REMOVING...":"REMOVE POST"}</button>}</article>)}</div></section>}
         {tab==="reports" && <section aria-label="Member reports" className="py-8"><h2 className="text-xl font-black">RECENT REPORTS · {reports.length}</h2>{reports.length===0&&<p className="mt-8 text-sm text-[#bcb3a6]">No reports submitted yet.</p>}<div className="mt-5 divide-y divide-white/15">{reports.map(report=>{const post=posts.find(p=>p.id===report.post_id);return <article key={report.id} className="py-8"><p className="text-xs tracking-[.12em] text-[#bda786]">REPORT #{report.id} · POST #{report.post_id}</p><p className="mt-3 text-sm text-[#e0d5c7]">Reason: {report.reason}</p>{post?<><p className="mt-4 whitespace-pre-wrap break-words border-l-2 border-[#bda786] pl-5 text-sm leading-7 text-[#bcb3a6]">{post.body}</p><p className="mt-3 text-xs text-[#9d9387]">Room: {post.room_id} · {post.removed_at?"Removed":"Visible"}</p>{!post.removed_at&&<button type="button" disabled={busy!==null} onClick={()=>void removePost(post.id)} className="mt-5 border border-[#bda786] px-5 py-3 text-xs font-bold tracking-[.1em] text-[#e5d2b4] disabled:opacity-40">{busy===post.id?"REMOVING...":"REMOVE POST"}</button>}</>:<p className="mt-4 text-xs text-[#bcb3a6]">Post not in the recent moderation window.</p>}</article>})}</div></section>}
       </>}
