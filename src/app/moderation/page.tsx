@@ -21,6 +21,8 @@ export default function ModerationPage() {
   const [busy,setBusy] = useState<number|null>(null);
   const [tab,setTab] = useState<"overview"|"posts"|"reports"|"members">("overview");
   const [postSearch,setPostSearch] = useState("");
+  const [reportSearch,setReportSearch] = useState("");
+  const [reportFilter,setReportFilter] = useState<"all"|"visible"|"removed"|"missing">("all");
   const [postFilter,setPostFilter] = useState<"all"|"visible"|"removed">("all");
   const [message,setMessage] = useState("");
 
