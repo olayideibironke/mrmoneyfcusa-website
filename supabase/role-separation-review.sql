@@ -51,7 +51,12 @@ AS $$
     WHERE s.user_id=(SELECT auth.uid())
       AND u.email_confirmed_at IS NOT NULL
       AND u.is_anonymous IS NOT TRUE
-      -- Staff authorization is independent of membership profiles.
+      -- An existing suspended profile still blocks staff access.
+      -- Staff with no member profile may be authorized independently.
+      AND NOT EXISTS (
+        SELECT 1 FROM public.member_profiles p
+        WHERE p.user_id=s.user_id AND p.suspended_at IS NOT NULL
+      )
       -- Disable staff by removing their private.community_staff grant.
   );
 $$;
