@@ -31,8 +31,8 @@ function FluentEmoji({ emoji, size = 29 }: { emoji: string; size?: number }) {
 }
 
 function RichEmojiMessage({ text }: { text: string }) {
-  const tokens = text.split(/(\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)*|[\\u{1F1E6}-\\u{1F1FF}]{2})/gu);
-  return <>{tokens.map((token,index)=> /^(?:\\p{Extended_Pictographic}|[\\u{1F1E6}-\\u{1F1FF}]{2})/u.test(token) ? <FluentEmoji key={index} emoji={token} size={24}/> : <span key={index}>{token}</span>)}</>;
+  const tokens = text.split(/(\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*|[\u{1F1E6}-\u{1F1FF}]{2})/gu);
+  return <>{tokens.map((token,index)=> /^(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2})/u.test(token) ? <FluentEmoji key={index} emoji={token} size={24}/> : <span key={index}>{token}</span>)}</>;
 }
 
 function EmojiPicker({ onSelect }: { onSelect: (emoji: string) => void }) {
