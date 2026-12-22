@@ -9,6 +9,42 @@ type Room = { id: string; title: string; description: string };
 type Post = { id: number; room_id: string; body: string; created_at: string; author_id: string; reply_to_id: number | null };
 type Profile = { user_id: string; username: string; country: string | null };
 
+
+const EMOJI_GROUPS = [
+  { name: "Smileys", icon: "😀", emojis: "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🤫 🤔 🫡 🤨 😐 😑 😶 🙄 😏 😒 😞 😔 😟 😕 🥺 😢 😭 😤 😠 😡 🤬 😳 🥵 🥶 😱 😨 😰 😥 😓 🤯 😴 🤤 😪 😷 🤒 🤕 🤢 🤮 🤧 😎 🥳 🥹 🫠 🥲 😌 😬 😮 😯 😲 😵 🤠 👻 💀".split(" ") },
+  { name: "People", icon: "👋", emojis: "👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫶 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 💪 🦾 🖕 💅 🤳 🧠 👀 👁️ 👄 👶 🧑 👩 👨 👑".split(" ") },
+  { name: "Hearts", icon: "❤️", emojis: "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 💔 ❤️‍🔥 ❤️‍🩹 💕 💞 💓 💗 💖 💘 💝 💟 ❣️ 💋 💌 💯 💢 💥 💫 ⭐ 🌟 ✨ 🔥 🎉 🎊".split(" ") },
+  { name: "Animals", icon: "🐶", emojis: "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦄 🐝 🦋 🐢 🐍 🐬 🦈 🐳 🐘 🦒 🦍 🦅 🦜 🌹 🌺 🌸 🌻 🌴 🍀 🌈 ☀️ 🌙".split(" ") },
+  { name: "Food", icon: "🍕", emojis: "🍎 🍓 🍉 🍇 🍍 🥭 🍌 🍒 🍑 🥑 🌶️ 🍔 🍟 🍕 🌮 🌯 🍗 🍖 🍿 🍩 🍪 🎂 🍰 🍫 🍬 🍭 ☕ 🧋 🥤 🍹 🍸 🥂 🍾".split(" ") },
+  { name: "Activities", icon: "⚽", emojis: "⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🥊 🏆 🥇 🏅 🎮 🎲 🎯 🎳 🎤 🎧 🎵 🎶 🎸 🥁 🎹 🎷 🎺 🎬 🎥 📸 🎨 🎭 🎪 🕺 💃".split(" ") },
+  { name: "Travel", icon: "🚗", emojis: "🚗 🚕 🏎️ 🚙 🚌 🚑 🚒 🚓 🏍️ 🚲 ✈️ 🚀 🛸 🚁 🚢 ⛵ 🏖️ 🏝️ 🏟️ 🏙️ 🌆 🌃 🌍 🌎 🌏 🗺️ 🏠 🏡 🏰".split(" ") },
+  { name: "Symbols", icon: "💎", emojis: "💎 💰 💵 💸 💳 🎁 🛍️ 📱 💻 📣 📢 📌 📍 🔒 🔑 🏁 🚩 🇳🇬 🇺🇸 ✅ ☑️ ❌ ❗ ❓ ⁉️ ⚠️ ♻️ ♾️ 🔔 🔕 🔊 🔥 💯 🆙 🆒 🆕 🔝".split(" ") }
+] as const;
+
+function EmojiPicker({ onSelect }: { onSelect: (emoji: string) => void }) {
+  const [category, setCategory] = useState<string>("Smileys");
+  const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+  const all = [...new Set(EMOJI_GROUPS.flatMap(group => group.emojis))];
+  const active = category === "Recent" ? recent : EMOJI_GROUPS.find(group => group.name === category)?.emojis ?? [];
+  const results = query.trim() ? all.filter(emoji => {
+    const normalized = query.trim().toLowerCase();
+    const keywords: Record<string,string> = { "😂":"laugh funny crying", "🤣":"laugh rolling funny", "🥹":"happy tears touched", "❤️":"love heart red", "😍":"love eyes", "🔥":"fire hot", "💯":"hundred real", "🇳🇬":"nigeria flag", "🇺🇸":"usa america flag", "🎤":"music microphone", "🎶":"music notes", "🥳":"party celebration", "👏":"clap applause", "🙏":"pray thanks", "💎":"diamond premium", "😭":"cry tears", "😎":"cool sunglasses", "🫶":"heart hands love", "👍":"thumbs up", "👑":"crown king", "⚽":"football soccer" };
+    return (keywords[emoji] ?? "").includes(normalized) || EMOJI_GROUPS.some(group => group.name.toLowerCase().includes(normalized) && group.emojis.includes(emoji));
+  }) : active;
+  return <div className="absolute bottom-full left-0 z-30 mb-3 w-[min(360px,calc(100vw-3rem))] overflow-hidden rounded-2xl border border-[#bda786]/45 bg-[#211e1b] shadow-[0_24px_65px_rgba(0,0,0,.75)]" role="dialog" aria-label="Choose an emoji">
+    <div className="border-b border-white/10 p-3"><input aria-label="Search emojis" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search emojis, e.g. love, laugh, fire" className="w-full rounded-lg border border-white/20 bg-[#121110] px-3 py-3 text-sm text-white outline-none focus:border-[#bda786]"/></div>
+    <div className="flex gap-1 overflow-x-auto border-b border-white/10 px-2 py-2" aria-label="Emoji categories">
+      {recent.length>0&&<button type="button" title="Recent" aria-label="Recent emojis" onClick={()=>{setCategory("Recent");setQuery("");}} className={`min-w-9 rounded-lg p-1 text-xl ${category==="Recent"?"bg-[#bda786]/25":""}`}>🕘</button>}
+      {EMOJI_GROUPS.map(group=><button type="button" key={group.name} title={group.name} aria-label={group.name} aria-pressed={category===group.name&&!query} onClick={()=>{setCategory(group.name);setQuery("");}} className={`min-w-9 rounded-lg p-1 text-xl transition-colors hover:bg-white/10 ${category===group.name&&!query?"bg-[#bda786]/25":""}`}>{group.icon}</button>)}
+    </div>
+    <div className="max-h-64 overflow-y-auto p-3"><p className="mb-2 text-[10px] font-bold uppercase tracking-[.16em] text-[#bda786]">{query?"Search results":category}</p>
+      <div className="grid grid-cols-8 gap-1">{results.map((emoji,index)=><button key={emoji+"-"+index} type="button" aria-label={`Insert emoji ${emoji}`} onClick={()=>{setRecent(previous=>[emoji,...previous.filter(item=>item!==emoji)].slice(0,24));onSelect(emoji);}} className="flex h-10 w-10 items-center justify-center rounded-lg text-[27px] leading-none transition-transform hover:scale-125 hover:bg-white/10 active:scale-95" style={{fontFamily:'"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'}}>{emoji}</button>)}</div>
+      {results.length===0&&<p className="py-6 text-center text-sm text-[#c2b9ac]">No matching emoji. Try a category above.</p>}
+    </div>
+  </div>;
+}
+
 export default function CommunityPage() {
   const [phase, setPhase] = useState<"loading"|"guest"|"profile"|"ready"|"error"|"staff">("loading");
   const [userId, setUserId] = useState("");
@@ -20,11 +56,25 @@ export default function CommunityPage() {
   const [authorNames, setAuthorNames] = useState<Record<string,string>>({});
   const [replyTo, setReplyTo] = useState<Post | null>(null);
   const [draft, setDraft] = useState("");
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const draftRef = useRef<HTMLTextAreaElement | null>(null);
+  const emojiPickerRef = useRef<HTMLDivElement | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [action, setAction] = useState<"posting"|"activating"|"refreshing"|"signing-out"|null>(null);
   const [reported, setReported] = useState<number[]>([]);
   const [suggestions,setSuggestions] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!emojiOpen) return;
+    function onKeyDown(event: KeyboardEvent) { if (event.key === "Escape") setEmojiOpen(false); }
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !emojiPickerRef.current?.contains(event.target)) setEmojiOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); document.removeEventListener("pointerdown", onPointerDown); };
+  }, [emojiOpen]);
 
   const latest = useRef(0);
   const loadPosts = useCallback(async (selectedRoom: string) => {
@@ -95,6 +145,16 @@ export default function CommunityPage() {
     await initialize();
   }
 
+  function insertEmoji(emoji: string) {
+    const field=draftRef.current;
+    const start=field?.selectionStart ?? draft.length;
+    const end=field?.selectionEnd ?? draft.length;
+    const next=draft.slice(0,start)+emoji+draft.slice(end);
+    if(next.length>2000)return;
+    setDraft(next);setEmojiOpen(false);
+    requestAnimationFrame(()=>{field?.focus();field?.setSelectionRange(start+emoji.length,start+emoji.length);});
+  }
+
   async function publish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.trim() || draft.length>2000 || busy) return;
@@ -145,7 +205,7 @@ export default function CommunityPage() {
       {phase==="staff"&&<div className="mt-10"><p role="alert" className="text-[#e3c99f]">{message}</p><Link href="/staff/login" className="mt-5 inline-block border border-[#bda786] px-6 py-3 text-sm">STAFF SIGN IN</Link><button type="button" onClick={()=>void signOut()} className="ml-4 text-sm underline">SIGN OUT</button></div>}
       {phase==="error"&&<div className="mt-10"><p role="alert" className="text-[#e3c99f]">{message}</p><button onClick={()=>{setPhase("loading");void initialize();}} className="mt-5 border border-[#bda786] px-6 py-3 text-sm">RETRY</button><button onClick={signOut} className="ml-4 text-sm underline">SIGN OUT</button></div>}
       {phase==="profile"&&<section className="mt-12 max-w-lg"><h2 className="text-2xl font-black">COMPLETE YOUR PROFILE.</h2><p className="mt-4 text-sm leading-7 text-[#c2b9ac]">Your email is verified. Choose a unique username to activate your free membership.</p><form onSubmit={saveProfile} className="mt-8 flex flex-col gap-6"><label className="text-xs font-bold">USERNAME <span className="text-[#e3c99f]">*</span><input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]{3,24}" value={username} onChange={e=>{setUsername(e.target.value);setSuggestions([]);}} className="mt-2 w-full border border-white/20 bg-white/5 p-4 text-base"/></label><CountryPicker value={country} onChange={setCountry}/>{suggestions.length>0 && <p className="text-sm text-[#e3c99f]">Available usernames: {suggestions.map(name=><button type="button" key={name} onClick={()=>{setUsername(name);setSuggestions([]);setMessage("");}} className="mr-3 underline">@{name}</button>)}</p>}<button disabled={busy} className="bg-[#bda786] px-6 py-4 text-sm font-bold text-[#10100f] transition-all hover:brightness-110 active:scale-[.98] active:brightness-75 disabled:cursor-wait disabled:bg-[#756c60] disabled:text-[#d2cbc0]"> {action==="activating"?"ACTIVATING...":"ACTIVATE MEMBERSHIP"}</button></form><p role="status" className="mt-5 text-sm text-[#e3c99f]">{message}</p></section>}
-      {phase==="ready"&&<section className="mt-12"><p className="text-sm text-[#c2b9ac]">Welcome, <strong className="text-[#e3c99f]">@{username}</strong>. This space is for verified members only.</p><div className="mt-10 grid gap-10 lg:grid-cols-[300px_1fr]"><nav aria-label="Private discussion rooms" className="flex flex-col gap-3">{rooms.map(room=><button key={room.id} disabled={busy} onClick={()=>{setPosts([]);setReplyTo(null);setRoomId(room.id);setMessage("");void loadPosts(room.id);}} aria-current={roomId===room.id?"page":undefined} className={`border p-5 text-left ${roomId===room.id?"border-[#bda786] bg-[#bda786]/10":"border-white/15 hover:border-[#bda786]/60"}`}><span className="block text-lg font-black">{room.title.toUpperCase()}</span><span className="mt-2 block text-xs leading-5 text-[#c2b9ac]">{room.description}</span></button>)}</nav><div><h2 className="text-2xl font-black">{rooms.find(room=>room.id===roomId)?.title.toUpperCase()}</h2><div className="mt-7 min-h-48 border-y border-white/15 py-6">{posts.length===0?<p className="text-sm text-[#c2b9ac]">No messages yet. Start the conversation.</p>:posts.map(post=>{const parent=post.reply_to_id?posts.find(item=>item.id===post.reply_to_id):null;return <article key={post.id} id={`post-${post.id}`} className={`border-b border-white/10 py-5 ${post.reply_to_id?"ml-4 border-l-2 border-[#bda786]/40 pl-4 sm:ml-8":""}`}><p className="text-xs text-[#bda786]"><strong>@{authorNames[post.author_id] ?? (post.author_id===userId?username:"Member")}</strong>{post.author_id===userId?" (you)":""} · {new Date(post.created_at).toLocaleString()}</p>{post.reply_to_id&&<p className="mt-2 text-xs text-[#c2b9ac]">Reply to {parent?`@${authorNames[parent.author_id] ?? "Member"}`:"an earlier message"}</p>}<p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7">{post.body}</p><div className="mt-3 flex gap-5"><button type="button" onClick={()=>{setReplyTo(post);setMessage("");document.getElementById("forum-message")?.focus();}} className="text-xs text-[#d6bc94] underline">REPLY</button>{post.author_id!==userId&&<button disabled={reported.includes(post.id)} onClick={()=>void report(post.id)} className="text-xs text-[#bcb3a6] underline disabled:opacity-50">REPORT</button>}</div></article>})}</div><form onSubmit={publish} className="mt-7">{replyTo&&<div className="mb-4 flex items-center justify-between border-l-2 border-[#bda786] bg-white/5 px-4 py-3 text-xs"><span>Replying to @{authorNames[replyTo.author_id] ?? (replyTo.author_id===userId?username:"Member")}</span><button type="button" onClick={()=>setReplyTo(null)} className="underline">CANCEL REPLY</button></div>}<label htmlFor="forum-message" className="text-xs font-bold tracking-[.12em]">YOUR MESSAGE</label><textarea id="forum-message" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={2000} required rows={4} className="mt-3 w-full border border-white/20 bg-white/5 p-4 text-base" placeholder={replyTo?"Write your reply...":"Add something meaningful to the conversation..."}/><div className="mt-4 flex flex-wrap items-center justify-between gap-5"><span className="text-xs text-[#bcb3a6]">{draft.length}/2000 characters</span><button disabled={busy||!draft.trim()} className="bg-[#bda786] px-7 py-4 text-xs font-bold tracking-[.1em] text-[#10100f] transition-all hover:brightness-110 active:scale-[.98] active:brightness-75 disabled:cursor-wait disabled:bg-[#756c60] disabled:text-[#d2cbc0]">{action==="posting"?"POSTING...":replyTo?"POST REPLY":"POST MESSAGE"}</button></div></form><p role="status" aria-live="polite" className="mt-5 text-sm text-[#e3c99f]">{message}</p><button disabled={busy} onClick={()=>void refreshPosts()} className="mt-3 text-xs text-[#bda786] underline transition-opacity hover:opacity-70 active:opacity-40 disabled:cursor-wait disabled:opacity-40">{action==="refreshing"?"REFRESHING...":"REFRESH MESSAGES"}</button></div></div></section>}
+      {phase==="ready"&&<section className="mt-12"><p className="text-sm text-[#c2b9ac]">Welcome, <strong className="text-[#e3c99f]">@{username}</strong>. This space is for verified members only.</p><div className="mt-10 grid gap-10 lg:grid-cols-[300px_1fr]"><nav aria-label="Private discussion rooms" className="flex flex-col gap-3">{rooms.map(room=><button key={room.id} disabled={busy} onClick={()=>{setEmojiOpen(false);setPosts([]);setReplyTo(null);setRoomId(room.id);setMessage("");void loadPosts(room.id);}} aria-current={roomId===room.id?"page":undefined} className={`border p-5 text-left ${roomId===room.id?"border-[#bda786] bg-[#bda786]/10":"border-white/15 hover:border-[#bda786]/60"}`}><span className="block text-lg font-black">{room.title.toUpperCase()}</span><span className="mt-2 block text-xs leading-5 text-[#c2b9ac]">{room.description}</span></button>)}</nav><div><h2 className="text-2xl font-black">{rooms.find(room=>room.id===roomId)?.title.toUpperCase()}</h2><div className="mt-7 min-h-48 border-y border-white/15 py-6">{posts.length===0?<p className="text-sm text-[#c2b9ac]">No messages yet. Start the conversation.</p>:posts.map(post=>{const parent=post.reply_to_id?posts.find(item=>item.id===post.reply_to_id):null;return <article key={post.id} id={`post-${post.id}`} className={`border-b border-white/10 py-5 ${post.reply_to_id?"ml-4 border-l-2 border-[#bda786]/40 pl-4 sm:ml-8":""}`}><p className="text-xs text-[#bda786]"><strong>@{authorNames[post.author_id] ?? (post.author_id===userId?username:"Member")}</strong>{post.author_id===userId?" (you)":""} · {new Date(post.created_at).toLocaleString()}</p>{post.reply_to_id&&<p className="mt-2 text-xs text-[#c2b9ac]">Reply to {parent?`@${authorNames[parent.author_id] ?? "Member"}`:"an earlier message"}</p>}<p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7">{post.body}</p><div className="mt-3 flex gap-5"><button type="button" onClick={()=>{setReplyTo(post);setMessage("");document.getElementById("forum-message")?.focus();}} className="text-xs text-[#d6bc94] underline">REPLY</button>{post.author_id!==userId&&<button disabled={reported.includes(post.id)} onClick={()=>void report(post.id)} className="text-xs text-[#bcb3a6] underline disabled:opacity-50">REPORT</button>}</div></article>})}</div><form onSubmit={publish} className="mt-7">{replyTo&&<div className="mb-4 flex items-center justify-between border-l-2 border-[#bda786] bg-white/5 px-4 py-3 text-xs"><span>Replying to @{authorNames[replyTo.author_id] ?? (replyTo.author_id===userId?username:"Member")}</span><button type="button" onClick={()=>setReplyTo(null)} className="underline">CANCEL REPLY</button></div>}<label htmlFor="forum-message" className="text-xs font-bold tracking-[.12em]">YOUR MESSAGE</label><textarea ref={draftRef} id="forum-message" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={2000} required rows={4} className="mt-3 w-full border border-white/20 bg-white/5 p-4 text-base" placeholder={replyTo?"Write your reply...":"Add something meaningful to the conversation..."}/><div className="mt-4 flex flex-wrap items-center justify-between gap-5"><div className="flex items-center gap-4"><div ref={emojiPickerRef} className="relative"><button type="button" aria-label="Choose emoji" aria-expanded={emojiOpen} onClick={()=>setEmojiOpen(open=>!open)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#bda786]/60 bg-white/5 text-2xl transition-colors hover:bg-[#bda786]/20 focus-visible:outline-2 focus-visible:outline-[#bda786]">😊</button>{emojiOpen&&<EmojiPicker onSelect={insertEmoji}/>}</div><span className="text-xs text-[#bcb3a6]">{draft.length}/2000 characters</span></div><button disabled={busy||!draft.trim()} className="bg-[#bda786] px-7 py-4 text-xs font-bold tracking-[.1em] text-[#10100f] transition-all hover:brightness-110 active:scale-[.98] active:brightness-75 disabled:cursor-wait disabled:bg-[#756c60] disabled:text-[#d2cbc0]">{action==="posting"?"POSTING...":replyTo?"POST REPLY":"POST MESSAGE"}</button></div></form><p role="status" aria-live="polite" className="mt-5 text-sm text-[#e3c99f]">{message}</p><button disabled={busy} onClick={()=>void refreshPosts()} className="mt-3 text-xs text-[#bda786] underline transition-opacity hover:opacity-70 active:opacity-40 disabled:cursor-wait disabled:opacity-40">{action==="refreshing"?"REFRESHING...":"REFRESH MESSAGES"}</button></div></div></section>}
       <footer className="mt-28 border-t border-white/15 py-9 text-xs leading-6 text-[#aaa094]">Respect the community. <Link href="/community-guidelines" className="underline">Guidelines</Link> · <Link href="/privacy" className="underline">Privacy</Link> · Independent and not affiliated with Asake.</footer>
     </div>
   </main>;
