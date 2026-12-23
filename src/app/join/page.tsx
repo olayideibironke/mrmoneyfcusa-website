@@ -16,6 +16,7 @@ export default function JoinPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmationEmail,setConfirmationEmail] = useState<string | null>(null);
+  const [recoveryEmail,setRecoveryEmail] = useState<string | null>(null);
   const [suggestions,setSuggestions] = useState<string[]>([]);
   const [usernameTaken,setUsernameTaken] = useState(false);
 
@@ -46,7 +47,8 @@ export default function JoinPage() {
           redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error) throw error;
-        setMessage("If this email is registered, password recovery instructions will arrive shortly.");
+        setRecoveryEmail(email.trim());
+        setMessage("");
       } else if (mode === "join") {
         const {data:check,error:checkError}=await client.rpc("check_member_username",{candidate:username});
         if (checkError || !check) {setMessage("Unable to check your username. Please try again.");return;}
@@ -77,6 +79,20 @@ export default function JoinPage() {
       setBusy(false);
     }
   }
+
+  if (recoveryEmail) return <main id="main-content" className="flex min-h-screen items-center justify-center bg-[#10100f] px-6 py-16 text-[#f4f0e7]">
+    <section className="w-full max-w-xl border border-[#bda786]/50 bg-[#191714] px-7 py-12 text-center shadow-[0_0_100px_rgba(188,167,133,.07)] sm:px-12" role="status" aria-live="polite">
+      <Link href="/" className="text-lg font-black tracking-[-.05em]">MR. MONEY <span className="text-[#bda786]">FC USA.</span></Link>
+      <div aria-hidden="true" className="mx-auto mt-12 flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#bda786] text-4xl text-[#bda786]">✓</div>
+      <p className="mt-9 text-xs font-bold tracking-[.24em] text-[#bda786]">REQUEST RECEIVED</p>
+      <h1 className="mt-5 text-[clamp(2.4rem,6vw,4rem)] font-black leading-[1.02] tracking-[-.06em]">CHECK YOUR EMAIL.</h1>
+      <p className="mt-7 text-base leading-8 text-[#e2d6c5]">If an account exists for this address, password recovery instructions will arrive shortly:</p>
+      <p className="mt-3 break-all text-base font-bold text-[#f4f0e7]">{recoveryEmail}</p>
+      <p className="mt-7 text-sm leading-7 text-[#c2b9ac]">Check your inbox, spam, or promotions folder. Open the email and select RESET MY PASSWORD to choose a new password.</p>
+      <p className="mt-5 text-xs leading-6 text-[#bda786]">You do not need to request another email right now.</p>
+      <button type="button" onClick={()=>{setRecoveryEmail(null);setMode("login");setMessage("");}} className="mt-10 inline-flex min-h-14 items-center justify-center bg-[#bda786] px-8 text-xs font-black tracking-[.12em] text-[#10100f]">RETURN TO SIGN IN</button>
+    </section>
+  </main>;
 
   if (confirmationEmail) return <main id="main-content" className="flex min-h-screen items-center justify-center bg-[#10100f] px-6 py-16 text-[#f4f0e7]">
     <section className="w-full max-w-xl border border-[#bda786]/50 bg-[#191714] px-7 py-12 text-center shadow-[0_0_100px_rgba(188,167,133,.07)] sm:px-12" role="status" aria-live="polite">
