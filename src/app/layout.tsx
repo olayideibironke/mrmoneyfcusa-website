@@ -5,7 +5,6 @@ export const metadata: Metadata = {
   title: "MR. MONEY FC USA | Independent Asake Fan Community",
   description: "From Omo Ope to the World. A premium, independent global community celebrating Asake's music, journey and culture.",
   metadataBase: new URL("https://www.mrmoneyfcusa.com"),
-  alternates: { canonical: "/" },
   openGraph: { type: "website", url: "https://www.mrmoneyfcusa.com", siteName: "MR. MONEY FC USA", title: "MR. MONEY FC USA | Independent Asake Fan Community", description: "Asake music, albums, awards, concerts and fan community. From Omo Ope to the World." },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
